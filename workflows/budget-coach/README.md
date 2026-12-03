@@ -115,6 +115,8 @@ flowchart TD
 
 The classifier sees the previous agent message, so a short answer such as "ING for both" reaches the agent that asked the question.
 
+![WF1 Telegram Router in n8n](images/n8n-wf1-telegram-router.png)
+
 ### Agent tags: 100% reliable routing
 
 The bot pins a help message in the chat. A tag skips the classifier.
