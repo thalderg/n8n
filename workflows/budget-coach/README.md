@@ -2,7 +2,7 @@
 
 **A family budget and subscription tracker that lives in Telegram and keeps its books in Notion.**
 
-Tell it what you spent the way you would tell a person: "coffee 18 zl revolut", a voice note, or a photo of a receipt. It logs the expense in the right category, with the card, who paid and the day's exchange rate, checks the category against its budget and warns you before you overspend. It also keeps your subscriptions and reminds you before each renewal, so you can keep it or cancel it in time.
+Tell it what you spent the way you would tell a person: "coffee 18 zl revolut", a voice note, or a photo of a receipt. It logs the expense in the right category, with the card, who paid and the day's exchange rate, checks the category against its budget and warns you before you overspend. Add a subscription or a free trial the same way: type it, say it, or send a screenshot of the sign-up email. It asks once for anything missing, flags trials, and reminds you before each renewal, so you can keep it or cancel it in time.
 
 Built with n8n: 2 AI agents, 1 router, 1 scheduler, 1 reply service, and 4 Notion tables.
 
