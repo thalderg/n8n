@@ -19,7 +19,7 @@ Built with n8n: 13 workflows, one Airtable base, one Postgres database and one T
 1. **You set the topics** in an Airtable table: keyword, daily or weekly, who gets the report. Or you send `search <topic>` to the bot, or a question: `search what are the best projects at the NEAR hackathon?`
 2. **Plan:** every topic keeps its own saved search plan: 6 search angles, each with every way people phrase it. The plans refresh by themselves every Monday from what the searches caught. A topic written as a question also gets its answer looked up on the web.
 3. **Collect:** Reddit, Hacker News and X are searched for the posts of the last 24 hours (or 7 days); Google Trends adds what people are searching for right now. Only posts with real engagement pass.
-4. **Group:** posts about the same thing become one claim.
+4. **Group:** posts about the same thing become one claim. On scheduled runs, a claim that is the same story as one reported in the last 30 days (even told another way) is skipped as "already reported", unless the posts bring a real new development: a new fact from the source, a changed outcome, new numbers, a newly named party or a correction.
 5. **Check:** each claim is searched on Google and Venice web search; every page found is read, dated and judged (supports, contradicts or only mentions the claim; official, reliable or other).
 6. **Label:** fixed rules, not the model, turn those judgements into one of five labels.
 7. **Deliver:** for a question, the answer from the web comes first; then a PDF briefing in Google Drive, a summary in Telegram, an email for weekly runs, and every story saved to a searchable archive with a permanent number.
@@ -232,7 +232,7 @@ flowchart LR
 
 ### 9. One story, one number, forever
 
-Every checked claim is saved to the story archive with a **permanent story number**: story 214 is the same story in the morning summary, in `list`, `dig` and `update`, at any time. When a later run finds a post (or the article a post links to) that an archived story already has, it is the **same story**: it keeps its number, gets the new label, and a dated "checked again" entry is added to its history. Stories are never merged on a guess.
+Every checked claim is saved to the story archive with a **permanent story number**: story 214 is the same story in the morning summary, in `list`, `dig` and `update`, at any time. When a later run finds a post (or the article a post links to) that an archived story already has, or cites the exact same official or supporting source page, it is the **same story**: it keeps its number, gets the new label, and a dated "checked again" entry is added to its history. Stories are never merged on a guess.
 
 ### 10. A conversation about each story
 

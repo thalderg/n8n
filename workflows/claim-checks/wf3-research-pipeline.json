@@ -364,47 +364,6 @@
       }
     },
     {
-      "id": "c90d7ab1-7c28-57e8-a6d0-8888e5c47f53",
-      "name": "Read Recent Claims (Airtable Clusters)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
-      "position": [
-        4080,
-        760
-      ],
-      "parameters": {
-        "method": "GET",
-        "url": "https://api.airtable.com/v0/YOUR_AIRTABLE_BASE_ID/YOUR_AIRTABLE_CLUSTERS_TABLE_ID",
-        "options": {
-          "timeout": 30000
-        },
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "airtableTokenApi",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "filterByFormula",
-              "value": "=AND({run_id}!='{{ $('Store Settings').first().json.run_id }}', IS_AFTER(CREATED_TIME(), DATEADD(NOW(), -7, 'days')))"
-            },
-            {
-              "name": "pageSize",
-              "value": "50"
-            }
-          ]
-        }
-      },
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
-          "name": "Airtable"
-        }
-      }
-    },
-    {
       "id": "fecca3c4-a0f7-52e5-9cbf-c83134e1e560",
       "name": "Build Grouping Input",
       "type": "n8n-nodes-base.code",
@@ -416,7 +375,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// Why Code: keeps only the posts published inside the run's window (Hacker News: 48 hours on daily runs), then builds the grouping input.\nconst s = $('Store Settings').first().json;\nconst now = Date.now();\nconst maxAge = (src) => (Number(s.window_days) === 1 && src === 'hacker_news' ? 48 : Number(s.window_days) * 24) * 36e5;\nconst recs = $('Read Kept Findings (Airtable Findings)').all().flatMap(i => i.json.records || []) || [];\nconst all = recs.map((r, i) => ({ id: 'f' + (i + 1), record_id: r.id, ...r.fields }));\n// Old news is not this run's news: a post outside the window is left out of grouping, checks and the report.\nconst findings = all.filter(f => now - Date.parse(f.published_at) <= maxAge(f.source));\n// Stories reported in the last 7 days are only used on scheduled runs (check_duplicates).\nconst recent = s.check_duplicates ? ($('Read Recent Claims (Airtable Clusters)').first().json.records || []).map(r => r.fields.title).filter(Boolean) : [];\nconst lines = findings.map(f => JSON.stringify({ id: f.id, title: f.title, summary: f.summary, source: f.source, angle: f.angle, links_to: f.linked_url || null })).join('\\n');\nreturn [{ json: { findings, lines, recent: recent.slice(0, 40), trend_terms: $('Summarise Collection').first().json.trend_terms, dropped_old: all.length - findings.length } }];"
+        "jsCode": "// Why Code: keeps only the posts published inside the run's window (Hacker News: 48 hours on daily runs), then builds the grouping input.\nconst s = $('Store Settings').first().json;\nconst now = Date.now();\nconst maxAge = (src) => (Number(s.window_days) === 1 && src === 'hacker_news' ? 48 : Number(s.window_days) * 24) * 36e5;\nconst recs = $('Read Kept Findings (Airtable Findings)').all().flatMap(i => i.json.records || []) || [];\nconst all = recs.map((r, i) => ({ id: 'f' + (i + 1), record_id: r.id, ...r.fields }));\n// Old news is not this run's news: a post outside the window is left out of grouping, checks and the report.\nconst findings = all.filter(f => now - Date.parse(f.published_at) <= maxAge(f.source));\n// Stories reported in the last 30 days (title, gist, date), so the grouper can skip re-coverage. Scheduled runs only.\nconst recent = s.check_duplicates ? (($('Read Recent Stories (Archive)').first().json.recent) || []).map(r => ({ title: r.title, gist: r.gist || '', date: r.found_on || '' })).filter(r => r.title) : [];\nconst lines = findings.map(f => JSON.stringify({ id: f.id, title: f.title, summary: f.summary, source: f.source, angle: f.angle, links_to: f.linked_url || null })).join('\\n');\nreturn [{ json: { findings, lines, recent: recent.slice(0, 300), trend_terms: $('Summarise Collection').first().json.trend_terms, dropped_old: all.length - findings.length } }];"
       }
     },
     {
@@ -1120,7 +1079,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- One archive row per checked story, with its original posts. A story that shares a post or a linked article with a story\n-- archived by an earlier run is the same story: it keeps that number, gets the new check and any new posts, and a dated \"checked again\" entry in story_updates.\nWITH r AS (\n  SELECT * FROM json_to_recordset($1::json) AS x(run_id text, cluster_id text, found_on date, mode text, keywords text, title text, label text, claim text, gist text, explainer jsonb, official_links text, supporting_links text, contradicting_links text, evidence text, search_terms text, posts jsonb)\n), m AS (\n  SELECT r.*, (SELECT min(s.story_number) FROM claim_checks.stories s, jsonb_array_elements(s.posts) op\n               WHERE s.run_id <> r.run_id\n                 AND EXISTS (SELECT 1 FROM jsonb_array_elements(coalesce(r.posts, '[]'::jsonb)) np, unnest(ARRAY[np->>'url', np->>'linked_url']) l(link)\n                             WHERE l.link <> '' AND l.link IN (op->>'url', op->>'linked_url'))) AS same_as\n  FROM r\n), old AS (\n  SELECT story_number, label AS old_label FROM claim_checks.stories WHERE story_number IN (SELECT same_as FROM m)\n), upd AS (\n  UPDATE claim_checks.stories s SET label = m.label, claim = m.claim, gist = m.gist, explainer = m.explainer,\n    official_links = m.official_links, supporting_links = m.supporting_links, contradicting_links = m.contradicting_links,\n    evidence = m.evidence, search_terms = m.search_terms,\n    posts = s.posts || coalesce((SELECT jsonb_agg(np) FROM jsonb_array_elements(coalesce(m.posts, '[]'::jsonb)) np\n                                 WHERE NOT s.posts @> jsonb_build_array(jsonb_build_object('url', np->>'url'))), '[]'::jsonb)\n  FROM m WHERE s.story_number = m.same_as\n  RETURNING s.story_number, m.cluster_id\n), noted AS (\n  INSERT INTO claim_checks.story_updates (story_number, question, result, found_new, links)\n  SELECT m.same_as, '',\n    'Checked again on ' || to_char(m.found_on, 'FMDD Mon YYYY') || ' in a run on \"' || m.keywords || '\": '\n      || CASE WHEN o.old_label = m.label THEN 'still ' || m.label ELSE o.old_label || ' → ' || m.label END\n      || '. ' || coalesce(nullif(m.gist, ''), m.claim, ''),\n    o.old_label IS DISTINCT FROM m.label,\n    concat_ws(E'\\n', nullif(m.official_links, ''), nullif(m.supporting_links, ''), nullif(m.contradicting_links, ''))\n  FROM m JOIN old o ON o.story_number = m.same_as\n  RETURNING 1\n), ins AS (\n  INSERT INTO claim_checks.stories (run_id, cluster_id, found_on, mode, keywords, title, label, claim, gist, explainer, official_links, supporting_links, contradicting_links, evidence, search_terms, posts)\n  SELECT run_id, cluster_id, found_on, mode, keywords, title, label, claim, gist, explainer, official_links, supporting_links, contradicting_links, evidence, search_terms, coalesce(posts, '[]'::jsonb) FROM m WHERE same_as IS NULL\n  ON CONFLICT (run_id, cluster_id) DO UPDATE SET label = EXCLUDED.label, claim = EXCLUDED.claim, gist = EXCLUDED.gist, explainer = EXCLUDED.explainer,\n    official_links = EXCLUDED.official_links, supporting_links = EXCLUDED.supporting_links, contradicting_links = EXCLUDED.contradicting_links,\n    evidence = EXCLUDED.evidence, search_terms = EXCLUDED.search_terms, posts = EXCLUDED.posts\n  RETURNING story_number, cluster_id\n)\nSELECT coalesce(json_agg(x ORDER BY x.story_number), '[]'::json) AS saved FROM (SELECT * FROM ins UNION ALL SELECT * FROM upd) x;",
+        "query": "-- One archive row per checked story, with its original posts. A story that shares a post or a linked article with a story\n-- archived by an earlier run is the same story: it keeps that number, gets the new check and any new posts, and a dated \"checked again\" entry in story_updates.\nWITH r AS (\n  SELECT * FROM json_to_recordset($1::json) AS x(run_id text, cluster_id text, found_on date, mode text, keywords text, title text, label text, claim text, gist text, explainer jsonb, official_links text, supporting_links text, contradicting_links text, evidence text, search_terms text, posts jsonb)\n), m AS (\n  SELECT r.*, (SELECT min(s.story_number) FROM claim_checks.stories s\n               WHERE s.run_id <> r.run_id\n                 AND (\n                   -- (a) same story: shares a social post, or the article a post links to\n                   EXISTS (SELECT 1 FROM jsonb_array_elements(s.posts) op,\n                                  jsonb_array_elements(coalesce(r.posts, '[]'::jsonb)) np,\n                                  unnest(ARRAY[np->>'url', np->>'linked_url']) l(link)\n                           WHERE l.link <> '' AND l.link IN (op->>'url', op->>'linked_url'))\n                   -- (b) same story: shares an exact primary-source URL (the same paper, release or report),\n                   --     even when the social posts differ (amplification through other articles)\n                   OR EXISTS (SELECT 1\n                              FROM unnest(string_to_array(concat_ws(E'\\n', nullif(r.official_links,''), nullif(r.supporting_links,'')), E'\\n')) nl(link)\n                              JOIN unnest(string_to_array(concat_ws(E'\\n', nullif(s.official_links,''), nullif(s.supporting_links,'')), E'\\n')) ol(link)\n                                ON btrim(nl.link) = btrim(ol.link)\n                              WHERE btrim(nl.link) LIKE 'http%')\n                 )) AS same_as\n  FROM r\n), old AS (\n  SELECT story_number, label AS old_label FROM claim_checks.stories WHERE story_number IN (SELECT same_as FROM m)\n), upd AS (\n  UPDATE claim_checks.stories s SET label = m.label, claim = m.claim, gist = m.gist, explainer = m.explainer,\n    official_links = m.official_links, supporting_links = m.supporting_links, contradicting_links = m.contradicting_links,\n    evidence = m.evidence, search_terms = m.search_terms,\n    posts = s.posts || coalesce((SELECT jsonb_agg(np) FROM jsonb_array_elements(coalesce(m.posts, '[]'::jsonb)) np\n                                 WHERE NOT s.posts @> jsonb_build_array(jsonb_build_object('url', np->>'url'))), '[]'::jsonb)\n  FROM m WHERE s.story_number = m.same_as\n  RETURNING s.story_number, m.cluster_id\n), noted AS (\n  INSERT INTO claim_checks.story_updates (story_number, question, result, found_new, links)\n  SELECT m.same_as, '',\n    'Checked again on ' || to_char(m.found_on, 'FMDD Mon YYYY') || ' in a run on \"' || m.keywords || '\": '\n      || CASE WHEN o.old_label = m.label THEN 'still ' || m.label ELSE o.old_label || ' → ' || m.label END\n      || '. ' || coalesce(nullif(m.gist, ''), m.claim, ''),\n    o.old_label IS DISTINCT FROM m.label,\n    concat_ws(E'\\n', nullif(m.official_links, ''), nullif(m.supporting_links, ''), nullif(m.contradicting_links, ''))\n  FROM m JOIN old o ON o.story_number = m.same_as\n  RETURNING 1\n), ins AS (\n  INSERT INTO claim_checks.stories (run_id, cluster_id, found_on, mode, keywords, title, label, claim, gist, explainer, official_links, supporting_links, contradicting_links, evidence, search_terms, posts)\n  SELECT run_id, cluster_id, found_on, mode, keywords, title, label, claim, gist, explainer, official_links, supporting_links, contradicting_links, evidence, search_terms, coalesce(posts, '[]'::jsonb) FROM m WHERE same_as IS NULL\n  ON CONFLICT (run_id, cluster_id) DO UPDATE SET label = EXCLUDED.label, claim = EXCLUDED.claim, gist = EXCLUDED.gist, explainer = EXCLUDED.explainer,\n    official_links = EXCLUDED.official_links, supporting_links = EXCLUDED.supporting_links, contradicting_links = EXCLUDED.contradicting_links,\n    evidence = EXCLUDED.evidence, search_terms = EXCLUDED.search_terms, posts = EXCLUDED.posts\n  RETURNING story_number, cluster_id\n)\nSELECT coalesce(json_agg(x ORDER BY x.story_number), '[]'::json) AS saved FROM (SELECT * FROM ins UNION ALL SELECT * FROM upd) x;",
         "options": {
           "queryReplacement": "={{ [JSON.stringify($('Check Briefing Flags').first().json.archive_rows)] }}"
         }
@@ -1216,7 +1175,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "step": "Group Findings",
-            "body": "={{ { model: 'kimi-k2-6', temperature: 0, max_tokens: 3000, venice_parameters: { disable_thinking: true }, response_format: { type: 'json_schema', json_schema: { name: 'groups', strict: true, schema: {\"type\": \"object\", \"properties\": {\"groups\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"title\": {\"type\": \"string\"}, \"finding_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\"} }, \"repeat_of_recent\": {\"type\": \"boolean\"}, \"trend_terms\": {\"type\": \"array\", \"items\": {\"type\": \"string\"} }, \"impact\": {\"type\": \"integer\"} }, \"additionalProperties\": false, \"required\": [\"title\", \"finding_ids\", \"repeat_of_recent\", \"trend_terms\", \"impact\"]} } }, \"additionalProperties\": false, \"required\": [\"groups\"]} } }, messages: [{ role: 'system', content: \"<role>You group social posts that make the same claim, so that each claim is checked only once.</role>\\n\\n<rules>\\n1. Put posts in one group only when they are about the same specific claim or event: the same release, announcement, incident, number or decision. The same broad topic is not enough.\\n2. Every finding id appears in exactly one group. A post with its own claim is a group of one.\\n3. title: a neutral headline of the claim, at most 12 words, no opinion words.\\n4. repeat_of_recent: true only if the group is the same story as one in <recent_stories>; otherwise false.\\n5. trend_terms: copy the terms from <trend_terms> that people would search for this exact story; [] if none fits.\\n6. impact: an integer from 1 to 10: how much the claim matters for people in general if it is true. 9-10: it affects the safety, health, money, rights or daily life of very many people (a large hack or theft, a major health or science finding, a new law, a service millions use goes down). 6-8: it matters for a whole field or a large group (a major release, a serious vulnerability, a large lawsuit or arrest). 3-5: of interest inside the field (a product update, a small study, a funding round). 1-2: a rumour, an opinion, a joke or self-promotion. Judge the claim itself, not how loud or how many the posts are.\\n</rules>\\n\\n<example>\\n<input>\\n<findings>\\n{\\\"id\\\":\\\"f1\\\",\\\"title\\\":\\\"Example Corp ships agent v5\\\",\\\"summary\\\":\\\"Example Corp released version 5 of its coding agent.\\\",\\\"source\\\":\\\"hacker_news\\\",\\\"angle\\\":\\\"New coding agent releases\\\",\\\"links_to\\\":\\\"https://example.com/blog/v5\\\"}\\n{\\\"id\\\":\\\"f2\\\",\\\"title\\\":\\\"Agent v5 is out, first impressions\\\",\\\"summary\\\":\\\"The author says Example Corp's agent v5 is now available and faster.\\\",\\\"source\\\":\\\"reddit\\\",\\\"angle\\\":\\\"New coding agent releases\\\",\\\"links_to\\\":null}\\n{\\\"id\\\":\\\"f3\\\",\\\"title\\\":\\\"Agents will replace junior devs\\\",\\\"summary\\\":\\\"The author believes coding agents will replace junior developers within two years.\\\",\\\"source\\\":\\\"reddit\\\",\\\"angle\\\":\\\"Agents and developer jobs\\\",\\\"links_to\\\":null}\\n</findings>\\n<recent_stories>[\\\"Example Corp raises prices for its Pro plan\\\"]</recent_stories>\\n<trend_terms>[\\\"example agent v5\\\", \\\"junior developer jobs\\\"]</trend_terms>\\n</input>\\n<output>{\\\"groups\\\":[{\\\"title\\\":\\\"Example Corp releases version 5 of its coding agent\\\",\\\"finding_ids\\\":[\\\"f1\\\",\\\"f2\\\"],\\\"repeat_of_recent\\\":false,\\\"trend_terms\\\":[\\\"example agent v5\\\"],\\\"impact\\\":6},{\\\"title\\\":\\\"Coding agents will replace junior developers\\\",\\\"finding_ids\\\":[\\\"f3\\\"],\\\"repeat_of_recent\\\":false,\\\"trend_terms\\\":[\\\"junior developer jobs\\\"],\\\"impact\\\":2}]}</output>\\n</example>\" }, { role: 'user', content: '<findings>\\n' + $json.lines + '\\n</findings>\\n<recent_stories>' + JSON.stringify($json.recent) + '</recent_stories>\\n<trend_terms>' + JSON.stringify($json.trend_terms) + '</trend_terms>' }] } }}"
+            "body": "={{ { model: 'kimi-k2-6', temperature: 0, max_tokens: 3000, venice_parameters: { disable_thinking: true }, response_format: { type: 'json_schema', json_schema: { name: 'groups', strict: true, schema: {\"type\": \"object\", \"properties\": {\"groups\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"title\": {\"type\": \"string\"}, \"finding_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\"} }, \"repeat_of_recent\": {\"type\": \"boolean\"}, \"trend_terms\": {\"type\": \"array\", \"items\": {\"type\": \"string\"} }, \"impact\": {\"type\": \"integer\"} }, \"additionalProperties\": false, \"required\": [\"title\", \"finding_ids\", \"repeat_of_recent\", \"trend_terms\", \"impact\"]} } }, \"additionalProperties\": false, \"required\": [\"groups\"]} } }, messages: [{ role: 'system', content: \"<role>You group social posts that make the same claim, so that each claim is checked only once.</role>\\n\\n<rules>\\n1. Put posts in one group only when they are about the same specific claim or event: the same release, announcement, incident, number or decision. The same broad topic is not enough.\\n2. Every finding id appears in exactly one group. A post with its own claim is a group of one.\\n3. title: a neutral headline of the claim, at most 12 words, no opinion words.\\n4. repeat_of_recent: compare the group with <recent_stories> (stories already reported in the last 30 days; each has a title, a gist and a date).\\n   - Set true when the group is the SAME underlying story as one already reported (the same paper, release, product, incident, hack, lawsuit, outage, announcement or decision), even if the title, the angle or the source is different, AND the new posts add no concrete new development.\\n   - Set false when it is a different story, or when it is the same story but the posts carry a real development since that date: a new primary-source fact, a changed outcome or status, new numbers, a named new party, or a correction. More coverage, more opinions, a repost, a summary, or the same facts in other words are NOT a development.\\n   - When you are unsure whether the development is real, set true. Reporting the same story twice is worse than missing one late follow-up.\\n5. trend_terms: copy the terms from <trend_terms> that people would search for this exact story; [] if none fits.\\n6. impact: an integer from 1 to 10: how much the claim matters for people in general if it is true. 9-10: it affects the safety, health, money, rights or daily life of very many people (a large hack or theft, a major health or science finding, a new law, a service millions use goes down). 6-8: it matters for a whole field or a large group (a major release, a serious vulnerability, a large lawsuit or arrest). 3-5: of interest inside the field (a product update, a small study, a funding round). 1-2: a rumour, an opinion, a joke or self-promotion. Judge the claim itself, not how loud or how many the posts are.\\n</rules>\\n\\n<example>\\n<input>\\n<findings>\\n{\\\"id\\\":\\\"f1\\\",\\\"title\\\":\\\"Example Corp ships agent v5\\\",\\\"summary\\\":\\\"Example Corp released version 5 of its coding agent.\\\",\\\"source\\\":\\\"hacker_news\\\",\\\"angle\\\":\\\"New coding agent releases\\\",\\\"links_to\\\":\\\"https://example.com/blog/v5\\\"}\\n{\\\"id\\\":\\\"f2\\\",\\\"title\\\":\\\"Agent v5 is out, first impressions\\\",\\\"summary\\\":\\\"The author says Example Corp's agent v5 is now available and faster.\\\",\\\"source\\\":\\\"reddit\\\",\\\"angle\\\":\\\"New coding agent releases\\\",\\\"links_to\\\":null}\\n{\\\"id\\\":\\\"f3\\\",\\\"title\\\":\\\"Agents will replace junior devs\\\",\\\"summary\\\":\\\"The author believes coding agents will replace junior developers within two years.\\\",\\\"source\\\":\\\"reddit\\\",\\\"angle\\\":\\\"Agents and developer jobs\\\",\\\"links_to\\\":null}\\n</findings>\\n<recent_stories>[{\\\"title\\\":\\\"Example Corp releases coding agent v5\\\",\\\"gist\\\":\\\"Example Corp shipped v5 of its coding agent yesterday.\\\",\\\"date\\\":\\\"2026-01-09\\\"}]</recent_stories>\\n<trend_terms>[\\\"example agent v5\\\", \\\"junior developer jobs\\\"]</trend_terms>\\n</input>\\n<output>{\\\"groups\\\":[{\\\"title\\\":\\\"Example Corp releases version 5 of its coding agent\\\",\\\"finding_ids\\\":[\\\"f1\\\",\\\"f2\\\"],\\\"repeat_of_recent\\\":true,\\\"trend_terms\\\":[\\\"example agent v5\\\"],\\\"impact\\\":6},{\\\"title\\\":\\\"Coding agents will replace junior developers\\\",\\\"finding_ids\\\":[\\\"f3\\\"],\\\"repeat_of_recent\\\":false,\\\"trend_terms\\\":[\\\"junior developer jobs\\\"],\\\"impact\\\":2}]}</output>\\n</example>\" }, { role: 'user', content: '<findings>\\n' + $json.lines + '\\n</findings>\\n<recent_stories>' + JSON.stringify($json.recent) + '</recent_stories>\\n<trend_terms>' + JSON.stringify($json.trend_terms) + '</trend_terms>' }] } }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -1583,6 +1542,27 @@
         760
       ],
       "parameters": {}
+    },
+    {
+      "id": "4e5ecfbe-0568-4c91-8b4f-7a3e6d14a8d8",
+      "name": "Read Recent Stories (Archive)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        4080,
+        760
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Stories checked in the last 30 days, newest first, for duplicate detection in grouping.\n-- A good story can be reported again later as a true update; the grouper decides new vs amplification vs update.\n-- Always returns exactly one row (recent = [] when the archive is empty) so the next node runs.\nSELECT coalesce(json_agg(x ORDER BY x.found_on DESC, x.story_number DESC), '[]'::json) AS recent\nFROM (\n  SELECT story_number, title, gist, to_char(found_on, 'YYYY-MM-DD') AS found_on, label\n  FROM claim_checks.stories\n  WHERE found_on >= current_date - INTERVAL '30 days'\n  ORDER BY found_on DESC, story_number DESC\n  LIMIT 400\n) x;\n",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Postgres account"
+        }
+      }
     }
   ],
   "connections": {
@@ -1602,17 +1582,6 @@
         [
           {
             "node": "Create Run Row (Airtable Runs)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Read Recent Claims (Airtable Clusters)": {
-      "main": [
-        [
-          {
-            "node": "Build Grouping Input",
             "type": "main",
             "index": 0
           }
@@ -2040,7 +2009,7 @@
         ],
         [
           {
-            "node": "Read Recent Claims (Airtable Clusters)",
+            "node": "Read Recent Stories (Archive)",
             "type": "main",
             "index": 0
           }
@@ -2062,7 +2031,7 @@
       "main": [
         [
           {
-            "node": "Read Recent Claims (Airtable Clusters)",
+            "node": "Read Recent Stories (Archive)",
             "type": "main",
             "index": 0
           }
@@ -2125,6 +2094,17 @@
         [
           {
             "node": "Split Angles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Recent Stories (Archive)": {
+      "main": [
+        [
+          {
+            "node": "Build Grouping Input",
             "type": "main",
             "index": 0
           }
