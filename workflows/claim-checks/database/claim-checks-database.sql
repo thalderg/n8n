@@ -46,7 +46,7 @@ CREATE TABLE claim_checks.stories (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     search tsvector GENERATED ALWAYS AS (to_tsvector('english'::regconfig, ((((((((((COALESCE(title, ''::text) || ' '::text) || COALESCE(claim, ''::text)) || ' '::text) || COALESCE(gist, ''::text)) || ' '::text) || COALESCE(keywords, ''::text)) || ' '::text) || COALESCE(search_terms, ''::text)) || ' '::text) || COALESCE((explainer)::text, ''::text)))) STORED,
     posts jsonb DEFAULT '[]'::jsonb NOT NULL,
-    CONSTRAINT stories_label_check CHECK ((label = ANY (ARRAY['Corroborated'::text, 'Official'::text, 'Single source'::text, 'Disputed'::text, 'Unverified'::text, 'Opinion'::text]))),
+    CONSTRAINT stories_label_check CHECK ((label = ANY (ARRAY['Corroborated'::text, 'Official'::text, 'Single source'::text, 'Disputed'::text, 'Unverified'::text, 'Opinion'::text, 'Community'::text]))),
     CONSTRAINT stories_mode_check CHECK ((mode = ANY (ARRAY['today'::text, '7days'::text])))
 );
 
@@ -138,6 +138,26 @@ ALTER TABLE ONLY claim_checks.story_conversations
 
 ALTER TABLE ONLY claim_checks.story_updates
     ADD CONSTRAINT story_updates_story_number_fkey FOREIGN KEY (story_number) REFERENCES claim_checks.stories(story_number);
+
+-- Tool Radar: one snapshot per checked tool and day (the repeat rule and next week's report compare against it).
+CREATE TABLE claim_checks.tool_snapshots (
+    repo text NOT NULL,
+    taken_on date NOT NULL,
+    run_id text NOT NULL,
+    stars integer NOT NULL,
+    forks integer NOT NULL,
+    open_issues integer NOT NULL,
+    stars_14d integer,
+    stars_7d integer,
+    forks_14d integer,
+    label text NOT NULL,
+    listed text DEFAULT 'none'::text NOT NULL,
+    story_number integer,
+    last_release timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT tool_snapshots_listed_check CHECK ((listed = ANY (ARRAY['top'::text, 'community'::text, 'none'::text]))),
+    PRIMARY KEY (repo, taken_on)
+);
 
 -- cc_reader: the read-only login the chat agent uses to search the archive with SQL (credential "Postgres Claim Checks Reader").
 -- It can only read the claim_checks tables, and every query it sends runs read-only.

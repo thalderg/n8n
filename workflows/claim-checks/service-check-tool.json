@@ -1,0 +1,1261 @@
+{
+  "id": "ojEBCjmOhRumnOs9",
+  "name": "Claim Checks | Check Tool",
+  "nodes": [
+    {
+      "id": "tr-title-note",
+      "name": "Title Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "content": "# Claim Checks | Check Tool\n\nChecks ONE AI tool for the weekly Tool Radar: its GitHub numbers (stars and forks gained in the last 14 and 7 days, releases, issues, contributors, licence, owner), its README, what users said in its Reddit and Hacker News threads, and independent articles of the last 14 days. A model writes the card; the label (Corroborated, Official, Community, Unverified, Disputed, or Not AI) and the score come from fixed rules in Assign Tool Label.\n\n**Called by:** \"Tool Radar — Weekly Run\", once per tool (the best 12 per run). Locked to it.\n**Standalone-capable:** no (tests use a temporary test caller).\n**Sections:** Entry → GitHub → What Users Said → Articles → Card, Label And Score. Nothing is saved here: the caller archives the reported tools and saves the snapshots.\n**Alerts:** a failed read is kept as a problem and the check goes on; a card that cannot be written comes back as not checked. The caller lists both in the run's ONE problem alert.\nstructure-ok: no error workflow on purpose, so a run with several failures sends one alert, not one per failure.\n**Services called:** GitHub REST API · ScrapeCreators (Reddit comments) · Hacker News (Algolia) · Serper (Google results) · \"Read Web Pages\" · \"Ask Venice\" (Kimi K2.6 writes the card; backup model GPT-6 Luna).",
+        "height": 320,
+        "width": 5540,
+        "color": 5
+      }
+    },
+    {
+      "id": "tr-entry-note",
+      "name": "Entry Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {
+        "content": "## Entry\n\nTriggered by: \"Tool Radar — Weekly Run\", one tool per call.\n\nStore Settings keeps the tool (name, repository, its posts), the 14- and 7-day cut-offs and the limits (2 threads per site, 4 articles). Star gains come from GitHub's weekly star history (one call).",
+        "height": 740,
+        "width": 560,
+        "color": 4
+      }
+    },
+    {
+      "id": "tr-when-called-by-tool-radar",
+      "name": "When Called By Tool Radar",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        60,
+        720
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "tr-store-settings",
+      "name": "Store Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        720
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ts-1",
+              "name": "cutoff_14d",
+              "type": "string",
+              "value": "={{ $now.minus({ days: Number($json.window_days || 14) }).toISO() }}"
+            },
+            {
+              "id": "ts-2",
+              "name": "cutoff_7d",
+              "type": "string",
+              "value": "={{ $now.minus({ days: 7 }).toISO() }}"
+            },
+            {
+              "id": "ts-3",
+              "name": "platform_domains",
+              "type": "array",
+              "value": "[\"reddit.com\", \"redd.it\", \"news.ycombinator.com\", \"x.com\", \"twitter.com\", \"facebook.com\", \"instagram.com\", \"youtube.com\", \"youtu.be\", \"threads.net\", \"linkedin.com\", \"tiktok.com\", \"t.me\", \"medium.com\"]"
+            },
+            {
+              "id": "ts-4",
+              "name": "max_threads",
+              "type": "number",
+              "value": 2
+            },
+            {
+              "id": "ts-5",
+              "name": "max_articles",
+              "type": "number",
+              "value": 4
+            },
+            {
+              "id": "ts-6",
+              "name": "directory_domains",
+              "type": "array",
+              "value": "[\"deepwiki.com\", \"zdoc.app\", \"repocloud.io\", \"opensourcealternatives.to\", \"modelgrep.com\", \"alternativeto.net\", \"libhunt.com\", \"sourceforge.net\", \"trendshift.io\", \"libraries.io\", \"socket.dev\", \"snyk.io\", \"releasebot.io\", \"winstall.app\", \"anaconda.org\", \"hub.docker.com\", \"producthunt.com\", \"mcp.so\", \"glama.ai\", \"smithery.ai\", \"pulsemcp.com\", \"mcpservers.org\", \"skills-hub.ai\", \"skillsmp.com\", \"gitee.com\", \"gitcode.com\", \"huggingface.co\"]"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tr-github-note",
+      "name": "GitHub Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        400
+      ],
+      "parameters": {
+        "content": "## GitHub\n\nEight reads of the GitHub API for the tool's repository. Each read may fail without stopping the check: Sum Up GitHub keeps the failure as a problem.\n\nStars of the last 14 and 7 days: the list of stars is read backwards from the newest page (100 per page) until a star is older than 14 days, at most 15 pages. GitHub lists only the first 40,000 stars, so the gain of a bigger repository comes from the weekly snapshots.",
+        "height": 740,
+        "width": 1960,
+        "color": 6
+      }
+    },
+    {
+      "id": "tr-read-repo-github",
+      "name": "Read Repo (GitHub)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "position": [
+        680,
+        720
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.github.com/repos/' + $('Store Settings').first().json.repo }}",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "GitHub Readonly Public Repos"
+        }
+      }
+    },
+    {
+      "id": "tr-read-owner-github",
+      "name": "Read Owner (GitHub)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "position": [
+        900,
+        720
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.github.com/users/' + $('Store Settings').first().json.repo.split('/')[0] }}",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "GitHub Readonly Public Repos"
+        }
+      }
+    },
+    {
+      "id": "tr-read-recent-stars-github",
+      "name": "Read Recent Stars (GitHub)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "position": [
+        1120,
+        720
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.github.com/repos/' + $('Store Settings').first().json.repo + '/stargazers/history' }}",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "3"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "GitHub Readonly Public Repos"
+        }
+      }
+    },
+    {
+      "id": "tr-read-recent-forks-github",
+      "name": "Read Recent Forks (GitHub)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "position": [
+        1340,
+        720
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.github.com/repos/' + $('Store Settings').first().json.repo + '/forks' }}",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "sort",
+              "value": "newest"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "GitHub Readonly Public Repos"
+        }
+      }
+    },
+    {
+      "id": "tr-read-releases-github",
+      "name": "Read Releases (GitHub)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "position": [
+        1560,
+        720
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.github.com/repos/' + $('Store Settings').first().json.repo + '/releases' }}",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "5"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "GitHub Readonly Public Repos"
+        }
+      }
+    },
+    {
+      "id": "tr-read-top-issues-github",
+      "name": "Read Top Issues (GitHub)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "position": [
+        1780,
+        720
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.github.com/repos/' + $('Store Settings').first().json.repo + '/issues' }}",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "state",
+              "value": "open"
+            },
+            {
+              "name": "sort",
+              "value": "comments"
+            },
+            {
+              "name": "direction",
+              "value": "desc"
+            },
+            {
+              "name": "per_page",
+              "value": "10"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "GitHub Readonly Public Repos"
+        }
+      }
+    },
+    {
+      "id": "tr-read-readme-github",
+      "name": "Read README (GitHub)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "position": [
+        2000,
+        720
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.github.com/repos/' + $('Store Settings').first().json.repo + '/readme' }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.raw+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "GitHub Readonly Public Repos"
+        }
+      }
+    },
+    {
+      "id": "tr-count-contributors-github",
+      "name": "Count Contributors (GitHub)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "position": [
+        2220,
+        720
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.github.com/repos/' + $('Store Settings').first().json.repo + '/contributors' }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "1"
+            },
+            {
+              "name": "anon",
+              "value": "true"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "GitHub Readonly Public Repos"
+        }
+      }
+    },
+    {
+      "id": "tr-sum-up-github",
+      "name": "Sum Up GitHub",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "executeOnce": true,
+      "position": [
+        2440,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: joins eight GitHub answers (some of them paged lists) into one fact sheet, counts the stars and forks of the\n// last 14 and 7 days from their dates, and keeps every failed read as a problem instead of stopping the check.\nconst s = $('Store Settings').first().json;\nconst errs = [];\nconst one = (name) => {\n  if (!$(name).isExecuted) { errs.push(name + ': not run'); return null; }\n  const it = $(name).first();\n  if (!it || it.json.error) { errs.push(name + ': ' + String((it && it.json.error && (it.json.error.message || it.json.error)) || 'no answer').slice(0, 120)); return null; }\n  return it.json;\n};\nconst many = (name) => {\n  if (!$(name).isExecuted) return [];\n  const all = $(name).all().map(i => i.json);\n  if (all.length === 1 && all[0].error) { errs.push(name + ': ' + String(all[0].error.message || all[0].error).slice(0, 120)); return []; }\n  return all.filter(j => j && !j.error);\n};\nconst repo = one('Read Repo (GitHub)') || {};\nconst owner = one('Read Owner (GitHub)') || {};\nconst cut14 = Date.parse(s.cutoff_14d), cut7 = Date.parse(s.cutoff_7d);\n// Stars: GitHub's weekly star history (one page = 3 weeks; a week starts Sunday 00:00 UTC, one count per day). A day counts when it starts after the cut-off day.\n// Since July 2026 GitHub lists single stargazers only to repository admins; the history works for every public repository, of any size.\nconst DAY = 86400000, from14 = Math.floor(cut14 / DAY) * DAY + DAY, from7 = Math.floor(cut7 / DAY) * DAY + DAY;\nlet s14 = 0, s7 = 0, histOk = false;\nfor (const w of many('Read Recent Stars (GitHub)')) {\n  if (!w || typeof w.week !== 'number' || !Array.isArray(w.days)) continue;\n  histOk = true;\n  w.days.forEach((n, d) => { const t = (w.week * 1000) + d * DAY; if (t >= from14) s14 += Number(n) || 0; if (t >= from7) s7 += Number(n) || 0; });\n}\nconst starsTotal = Number(repo.stargazers_count || 0);\nconst starsCountable = histOk;\nconst starsCapped = false;\nconst forks = many('Read Recent Forks (GitHub)');\nconst f14 = forks.filter(f => Date.parse(f.created_at || '') >= cut14).length;\nconst releases = many('Read Releases (GitHub)').map(r => ({ tag: r.tag_name, name: r.name || '', published_at: r.published_at, prerelease: !!r.prerelease })).slice(0, 5);\nconst issues = many('Read Top Issues (GitHub)').filter(i => !i.pull_request).map(i => ({ title: i.title, comments: i.comments, url: i.html_url, labels: (i.labels || []).map(l => l.name).slice(0, 4), created_at: i.created_at })).slice(0, 8);\nconst readmeItem = one('Read README (GitHub)');\nconst readme = readmeItem ? String(readmeItem.data || readmeItem.body || '').slice(0, 14000) : '';\n// Contributors: one per page, so the number of the last page in the \"link\" header is the count.\nconst cResp = one('Count Contributors (GitHub)');\nlet contributors = null;\nif (cResp) {\n  const link = String((cResp.headers && cResp.headers.link) || '');\n  const m = link.match(/[?&]page=(\\d+)>;\\s*rel=\"last\"/);\n  contributors = m ? Number(m[1]) : (Array.isArray(cResp.body) ? cResp.body.length : null);\n}\nconst gh = {\n  repo: s.repo, url: repo.html_url || ('https://github.com/' + s.repo), found: !!repo.id, archived: !!repo.archived,\n  description: repo.description || '', homepage: repo.homepage || '', topics: repo.topics || [], language: repo.language || '',\n  license: (repo.license && (repo.license.spdx_id || repo.license.name)) || 'none', created_at: repo.created_at || null, pushed_at: repo.pushed_at || null,\n  stars: starsTotal, forks: Number(repo.forks_count || 0), open_issues: Number(repo.open_issues_count || 0),\n  stars_14d: starsCountable ? s14 : null, stars_7d: starsCountable ? s7 : null, stars_capped: starsCapped,\n  forks_14d: f14, forks_capped: forks.length >= 100 && f14 >= 100,\n  owner: { login: (repo.owner && repo.owner.login) || s.repo.split('/')[0], type: owner.type || (repo.owner && repo.owner.type) || '', name: owner.name || '', blog: owner.blog || '', company: owner.company || '', followers: owner.followers || 0 },\n  releases, issues, contributors, readme_chars: readme.length,\n};\nreturn [{ json: { gh, readme, problems: errs } }];\n"
+      }
+    },
+    {
+      "id": "tr-users-note",
+      "name": "Users Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        400
+      ],
+      "parameters": {
+        "content": "## What Users Said\n\nThe comments of the tool's best 2 Reddit threads (ScrapeCreators, costs credits) and best 2 Hacker News threads (free). A \"none\" item always goes through, so the check goes on when the tool has no thread.",
+        "height": 740,
+        "width": 1120,
+        "color": 3
+      }
+    },
+    {
+      "id": "tr-build-thread-calls",
+      "name": "Build Thread Calls",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2700,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: picks the threads whose comments are read (the newest-first order of the posts is not their weight, so Reddit and\n// Hacker News threads are taken in the order the pipeline ranked them), and always adds one \"none\" item so the branch runs on.\nconst s = $('Store Settings').first().json;\nconst posts = [].concat(s.posts || []);\nconst out = [];\nconst reddit = posts.filter(p => p.source === 'reddit' && /reddit\\.com\\/r\\/[^\\/]+\\/comments\\//i.test(p.url || '')).slice(0, s.max_threads);\nfor (const p of reddit) out.push({ json: { thread_source: 'reddit', url: p.url, title: p.title || '' } });\nconst hn = posts.filter(p => p.source === 'hacker_news').map(p => ({ p, id: (String(p.url || '').match(/item\\?id=(\\d+)/) || [])[1] })).filter(x => x.id).slice(0, s.max_threads);\nfor (const x of hn) out.push({ json: { thread_source: 'hacker_news', url: x.p.url, title: x.p.title || '', hn_id: x.id } });\nout.push({ json: { thread_source: 'none' } });\nreturn out;\n"
+      }
+    },
+    {
+      "id": "tr-route-by-thread-source",
+      "name": "Route By Thread Source",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2920,
+        720
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "rt-1",
+                    "leftValue": "={{ $json.thread_source }}",
+                    "rightValue": "reddit",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reddit"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "rt-1",
+                    "leftValue": "={{ $json.thread_source }}",
+                    "rightValue": "hacker_news",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "hacker_news"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "rt-1",
+                    "leftValue": "={{ $json.thread_source }}",
+                    "rightValue": "none",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "none"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      }
+    },
+    {
+      "id": "tr-read-reddit-thread-scrapecreators",
+      "name": "Read Reddit Thread (ScrapeCreators)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        3140,
+        600
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.scrapecreators.com/v1/reddit/post/comments",
+        "options": {
+          "timeout": 60000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.url }}"
+            },
+            {
+              "name": "trim",
+              "value": "true"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Scrape Creator - Reddit"
+        }
+      }
+    },
+    {
+      "id": "tr-read-hn-thread-hn-algolia",
+      "name": "Read HN Thread (HN Algolia)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        3140,
+        840
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://hn.algolia.com/api/v1/items/' + $json.hn_id }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "tr-merge-threads",
+      "name": "Merge Threads",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        3360,
+        720
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      }
+    },
+    {
+      "id": "tr-sum-up-threads",
+      "name": "Sum Up Threads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3580,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: Reddit and Hacker News answer in different shapes (nested replies, HTML text); this keeps per thread its numbers\n// and its best comments as plain text, short enough for the card writer.\nconst s = $('Store Settings').first().json;\nconst strip = (h) => String(h || '').replace(/<p>/g, '\\n').replace(/<[^>]+>/g, '').replace(/&quot;/g, '\"').replace(/&#x27;|&#39;/g, \"'\").replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/\\s+/g, ' ').trim();\nconst calls = $('Build Thread Calls').all().map(i => i.json).filter(c => c.thread_source !== 'none');\nconst threads = []; const problems = [];\nconst redditAns = $('Read Reddit Thread (ScrapeCreators)').isExecuted ? $('Read Reddit Thread (ScrapeCreators)').all() : [];\nconst hnAns = $('Read HN Thread (HN Algolia)').isExecuted ? $('Read HN Thread (HN Algolia)').all() : [];\nconst rCalls = calls.filter(c => c.thread_source === 'reddit'), hCalls = calls.filter(c => c.thread_source === 'hacker_news');\nredditAns.forEach((it, i) => {\n  const j = it.json, c = rCalls[i] || {};\n  if (j.error) { problems.push('Reddit thread ' + (c.url || '') + ': ' + String(j.error.message || j.error).slice(0, 100)); return; }\n  const post = j.post || (Array.isArray(j.data) ? j.data[0] : {}) || {};\n  const flat = [];\n  const walk = (list, depth) => { for (const cm of [].concat(list || [])) { if (!cm) continue; const body = strip(cm.body || cm.text || ''); if (body && body !== '[deleted]' && body !== '[removed]') flat.push({ text: body.slice(0, 450), score: Number(cm.score || cm.ups || 0), depth }); if (depth < 2) walk((cm.replies && (cm.replies.items || cm.replies.data || cm.replies)) || [], depth + 1); } };\n  walk(j.comments || j.data && j.data.comments || [], 0);\n  flat.sort((a, b) => b.score - a.score);\n  threads.push({ source: 'reddit', url: c.url, title: post.title || c.title, upvotes: Number(post.score || post.ups || 0), comments_count: Number(post.num_comments || flat.length), comments: flat.slice(0, 12) });\n});\nhnAns.forEach((it, i) => {\n  const j = it.json, c = hCalls[i] || {};\n  if (j.error) { problems.push('Hacker News thread ' + (c.url || '') + ': ' + String(j.error.message || j.error).slice(0, 100)); return; }\n  const flat = []; let total = 0;\n  const walk = (list, depth) => { for (const cm of [].concat(list || [])) { if (!cm) continue; total++; const body = strip(cm.text); if (body && depth <= 1 && flat.length < 12) flat.push({ text: body.slice(0, 450), score: 0, depth }); walk(cm.children, depth + 1); } };\n  walk(j.children, 0);\n  threads.push({ source: 'hacker_news', url: c.url, title: j.title || c.title, upvotes: Number(j.points || 0), comments_count: total, comments: flat });\n});\nconst xPosts = [].concat(s.posts || []).filter(p => p.source === 'x');\nreturn [{ json: { threads, x_posts: xPosts.map(p => ({ url: p.url, title: p.title, summary: p.summary || '' })).slice(0, 6), problems,\n  upvotes: threads.reduce((a, t) => a + t.upvotes, 0), comments: threads.reduce((a, t) => a + t.comments_count, 0) } }];\n"
+      }
+    },
+    {
+      "id": "tr-articles-note",
+      "name": "Articles Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3820,
+        400
+      ],
+      "parameters": {
+        "content": "## Articles\n\nGoogle results (Serper) of the last month for the tool's name and repository. GitHub, social sites, directories and auto-generated repo pages (deepwiki, alternatives sites, MCP and skill directories) and the owner's own website are left out; one page per site, at most 4, read in full by \"Read Web Pages\". Only pages dated inside the 14 days can make the tool Corroborated.",
+        "height": 740,
+        "width": 720,
+        "color": 7
+      }
+    },
+    {
+      "id": "tr-search-articles-serper",
+      "name": "Search Articles (Serper)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "position": [
+        3880,
+        720
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://google.serper.dev/search",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify([{ q: '\"' + $('Store Settings').first().json.name + '\"', num: 10, tbs: 'qdr:m' }, { q: $('Store Settings').first().json.repo, num: 10, tbs: 'qdr:m' }]) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Serper"
+        }
+      }
+    },
+    {
+      "id": "tr-pick-articles",
+      "name": "Pick Articles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4100,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: articles must be about the tool and not its own pages: GitHub, social platforms and the owner's website are left\n// out, one page per site, at most max_articles; Google's date goes along for pages that show none.\nconst s = $('Store Settings').first().json;\nconst gh = $('Sum Up GitHub').first().json.gh;\n// The Code sandbox has no URL class: the host comes from a regex.\nconst host = (u) => { const m = String(u || '').match(/^https?:\\/\\/([^\\/?#:]+)/i); return m ? m[1].replace(/^www\\./, '').toLowerCase() : ''; };\nconst own = new Set([host(gh.homepage), host(gh.owner.blog)].filter(Boolean));\nconst skip = (d) => !d || own.has(d) || /(^|\\.)(github\\.com|githubusercontent\\.com|github\\.io|npmjs\\.com|pypi\\.org)$/.test(d) || [...s.platform_domains, ...(s.directory_domains || [])].some(p => d === p || d.endsWith('.' + p));\n// directory_domains: listings, mirrors and auto-generated repo pages (deepwiki, alternatives sites, MCP and skill directories) are not articles.\nconst res = $input.all().flatMap(i => [].concat(i.json.organic || (Array.isArray(i.json) ? i.json.flatMap(x => x.organic || []) : [])));\nconst all = $input.all().flatMap(i => Array.isArray(i.json.data) ? i.json.data.flatMap(x => x.organic || []) : []);\nconst seenD = new Set(); const candidates = [];\nfor (const r of [...res, ...all]) {\n  const d = host(r.link);\n  if (skip(d) || seenD.has(d)) continue;\n  seenD.add(d);\n  candidates.push({ url: r.link, domain: d, found_by: 'serper', gdate: r.date || '' , snippet: r.snippet || '' });\n  if (candidates.length >= s.max_articles) break;\n}\nreturn [{ json: { candidates } }];\n"
+      }
+    },
+    {
+      "id": "tr-read-articles-via-read-web-pages",
+      "name": "Read Articles (via Read Web Pages)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        4320,
+        720
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "pKQ5GRVqkVr5OiLF",
+          "cachedResultName": "Claim Checks | Read Web Pages"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "tr-card-note",
+      "name": "Card Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4600,
+        400
+      ],
+      "parameters": {
+        "content": "## Card, Label And Score\n\nWrite Tool Card (Kimi K2.6, strict JSON) writes the card from the facts only and marks each statement and each article. Assign Tool Label gives the label and the score by fixed rules. A card that cannot be written goes to Mark Card Failed, and the caller lists it as not checked.",
+        "height": 740,
+        "width": 940,
+        "color": 4
+      }
+    },
+    {
+      "id": "tr-build-card-input",
+      "name": "Build Card Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4660,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: one compact input for the card writer: the GitHub facts, the README, the issues, the users' comments and the\n// articles that were read, each article with its date and whether it falls inside the 14-day window.\nconst s = $('Store Settings').first().json;\nconst g = $('Sum Up GitHub').first().json;\nconst t = $('Sum Up Threads').first().json;\nconst cut = Date.parse(s.cutoff_14d);\nconst gdateMs = (g) => { const m = String(g || '').match(/(\\d+)\\s+(hour|day|week|month)s?\\s+ago/i); if (!m) return Date.parse(g || '') || 0; const n = Number(m[1]); const u = { hour: 3600e3, day: 864e5, week: 6048e5, month: 2592e6 }[m[2].toLowerCase()]; return Date.now() - n * u; };\nconst pages = ($('Read Articles (via Read Web Pages)').isExecuted ? $('Read Articles (via Read Web Pages)').all().map(i => i.json) : [])\n  .filter(p => p && p.url && p.read_status === 'read' && p.text);\nconst articles = pages.map(p => {\n  const ms = Date.parse(p.published || '') || gdateMs(p.gdate);\n  return { url: p.url, domain: p.domain, date: ms ? new Date(ms).toISOString().slice(0, 10) : 'unknown', in_window: !!ms && ms >= cut, text: String(p.text).replace(/\\s+/g, ' ').slice(0, 3000) };\n});\nconst facts = { ...g.gh };\nconst input = [\n  '<tool>' + JSON.stringify({ name: s.name, repo: s.repo, category: s.category || '' }) + '</tool>',\n  '<github_facts>' + JSON.stringify(facts) + '</github_facts>',\n  '<readme>' + String(g.readme || '').slice(0, 9000) + '</readme>',\n  '<top_issues>' + JSON.stringify(facts.issues || []) + '</top_issues>',\n  '<threads>' + JSON.stringify(t.threads) + '</threads>',\n  '<x_posts>' + JSON.stringify(t.x_posts) + '</x_posts>',\n  '<articles>' + JSON.stringify(articles) + '</articles>',\n].join('\\n');\nreturn [{ json: { input, articles: articles.map(({ text, ...a }) => a) } }];\n"
+      }
+    },
+    {
+      "id": "tr-write-tool-card-via-ask-venice",
+      "name": "Write Tool Card (via Ask Venice)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        4880,
+        720
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RzRuzMVi64lHyHwy",
+          "cachedResultName": "Claim Checks | Ask Venice"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "step": "Write Tool Card",
+            "body": "={{ { model: 'kimi-k2-6', temperature: 0.2, max_tokens: 4000, venice_parameters: { disable_thinking: true }, response_format: { type: 'json_schema', json_schema: { name: 'tool_card', strict: true, schema: {\"type\": \"object\", \"properties\": {\"kind\": {\"type\": \"string\", \"enum\": [\"tool\", \"docs\"]}, \"is_ai\": {\"type\": \"boolean\"}, \"one_line\": {\"type\": \"string\"}, \"what_it_is\": {\"type\": \"string\"}, \"how_it_works\": {\"type\": \"string\"}, \"what_people_said\": {\"type\": \"string\"}, \"likes\": {\"type\": \"array\", \"items\": {\"type\": \"string\"} }, \"pauses\": {\"type\": \"array\", \"items\": {\"type\": \"string\"} }, \"safety\": {\"type\": \"string\"}, \"my_take\": {\"type\": \"string\"}, \"statements\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"text\": {\"type\": \"string\"}, \"status\": {\"type\": \"string\", \"enum\": [\"confirmed\", \"stated_only\", \"reported_by_users\", \"not_confirmed\", \"contradicted\"]}, \"source\": {\"type\": \"string\"} }, \"required\": [\"text\", \"status\", \"source\"], \"additionalProperties\": false} }, \"articles\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"url\": {\"type\": \"string\"}, \"independent\": {\"type\": \"boolean\"}, \"about_tool\": {\"type\": \"boolean\"} }, \"required\": [\"url\", \"independent\", \"about_tool\"], \"additionalProperties\": false} }, \"red_flags\": {\"type\": \"object\", \"properties\": {\"unsafe_or_scam\": {\"type\": \"boolean\"}, \"not_working\": {\"type\": \"boolean\"}, \"reason\": {\"type\": \"string\"} }, \"required\": [\"unsafe_or_scam\", \"not_working\", \"reason\"], \"additionalProperties\": false} }, \"required\": [\"kind\", \"is_ai\", \"one_line\", \"what_it_is\", \"how_it_works\", \"what_people_said\", \"likes\", \"pauses\", \"safety\", \"my_take\", \"statements\", \"articles\", \"red_flags\"], \"additionalProperties\": false} } }, messages: [{ role: 'system', content: \"<role>You write a short, honest card about one AI tool for a weekly report. You work only from its GitHub facts, README, top issues, user comments, X posts and articles.</role>\\n\\n<rules>\\n1. kind: \\\"docs\\\" when the repository is mainly guides, docs, a course, prompts or a list of links; otherwise \\\"tool\\\".\\n2. is_ai: true only when the tool is about AI (models, agents, LLM apps, AI coding, MCP servers, skills, machine learning). A general app that is not about AI is false.\\n3. Use only the inputs. Never invent numbers, features, users, quotes or opinions. Every number comes from github_facts or threads.\\n4. one_line: what it does for the user, at most 15 words, no hype words.\\n5. what_it_is: 2-3 sentences: what it is, who made it (a person or a company, from github_facts.owner), what it needs (keys, models, platforms).\\n6. how_it_works: kind \\\"tool\\\": 2-3 sentences on how it works, from the README. kind \\\"docs\\\": what is inside and who it is for.\\n7. what_people_said: 3-5 sentences on the comments in threads and the top issues: the main questions, praise and complaints, as people said them, and which questions got no answer. Paraphrase; quote at most a few words. When the threads have no comments, say that there was little discussion and what the issues show.\\n8. likes and pauses: at most 3 each, at most 10 words each, each from the comments, issues or README. Pauses include risks: unanswered questions, missing platforms, open problems.\\n9. safety: 1-2 sentences: licence, date of the last commit (pushed_at), number of contributors, open security issues if any, and what the tool can reach on the user's machine or accounts (from the README).\\n10. my_take: 1-2 plain sentences: who should try it and the one thing to watch. Say it in your own words for this tool; no stock phrases.\\n11. statements: 4-8 key statements of the card, each with a status:\\n    - confirmed: the repository, its docs or an independent article shows it;\\n    - stated_only: only the tool's own README or owner says it (benchmarks, speed, \\\"works with everything\\\");\\n    - reported_by_users: comments or issues say it;\\n    - not_confirmed: someone claims it but nothing in the inputs shows it;\\n    - contradicted: a source says the opposite.\\n    source: the URL that shows it (repository, thread, issue, article), or \\\"\\\".\\n12. articles: one entry for every article in <articles>. independent: written by someone other than the tool's owner (not its blog, docs, press page or company site). about_tool: the article is mainly about this tool or reviews it, not a passing mention in a long list. A directory or listing entry, a mirror, a package page or a page generated automatically from the repository is never independent and never about_tool.\\n13. red_flags: unsafe_or_scam is true only when an article, an issue or several users report malware, stolen keys, a scam or an unfixed security hole. not_working is true only when many users report that it does not work at all. reason: one sentence with the source, or \\\"\\\".\\n</rules>\\n\\n<example>\\n<output>{\\\"kind\\\":\\\"tool\\\",\\\"is_ai\\\":true,\\\"one_line\\\":\\\"Runs coding agents in parallel, each in its own branch.\\\",\\\"what_it_is\\\":\\\"\\u2026\\\",\\\"how_it_works\\\":\\\"\\u2026\\\",\\\"what_people_said\\\":\\\"\\u2026\\\",\\\"likes\\\":[\\\"\\u2026\\\"],\\\"pauses\\\":[\\\"\\u2026\\\"],\\\"safety\\\":\\\"\\u2026\\\",\\\"my_take\\\":\\\"\\u2026\\\",\\\"statements\\\":[{\\\"text\\\":\\\"\\u2026\\\",\\\"status\\\":\\\"confirmed\\\",\\\"source\\\":\\\"https://github.com/example/tool\\\"}],\\\"articles\\\":[{\\\"url\\\":\\\"https://example.com/review\\\",\\\"independent\\\":true,\\\"about_tool\\\":true}],\\\"red_flags\\\":{\\\"unsafe_or_scam\\\":false,\\\"not_working\\\":false,\\\"reason\\\":\\\"\\\"} }</output>\\n</example>\" }, { role: 'user', content: $('Build Card Input').first().json.input }] } }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      }
+    },
+    {
+      "id": "tr-assign-tool-label",
+      "name": "Assign Tool Label",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5100,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: the label and the score come from fixed rules, the same every week; the model only reads and writes the card.\nconst s = $('Store Settings').first().json;\nconst g = $('Sum Up GitHub').first().json; const gh = g.gh;\nconst t = $('Sum Up Threads').first().json;\nconst ci = $('Build Card Input').first().json;\nconst c = $json.output || {};\n// No complete card (the model call failed or answered without one): the tool is not checked, never listed with an empty card.\nif (!c.one_line || !Array.isArray(c.statements)) {\n  const st = $('Store Settings').first().json;\n  return [{ json: { ok: false, repo: st.repo, name: st.name, problems: ['Card for ' + st.name + ' not written: ' + String(($json.error && ($json.error.message || $json.error)) || 'no card in the answer').slice(0, 120)] } }];\n}\n// The Code sandbox has no URL class: the host comes from a regex.\nconst host = (u) => { const m = String(u || '').match(/^https?:\\/\\/([^\\/?#:]+)/i); return m ? m[1].replace(/^www\\./, '').toLowerCase() : ''; };\n// Independent articles: read, dated inside the 14-day window, and marked by the writer as about the tool and not the owner's.\nconst inWin = new Map(ci.articles.filter(a => a.in_window).map(a => [a.url, a]));\nconst indep = [].concat(c.articles || []).filter(a => a && a.independent && a.about_tool && inWin.has(a.url)).map(a => inWin.get(a.url));\nconst site = host(gh.homepage) || host(gh.owner.blog);\nconst companySite = !!site && !/(^|\\.)(github\\.com|github\\.io|gitlab\\.com|x\\.com|twitter\\.com|linkedin\\.com|medium\\.com|substack\\.com|youtube\\.com|discord\\.gg|discord\\.com|t\\.me|bit\\.ly|linktr\\.ee|notion\\.site|vercel\\.app|netlify\\.app|huggingface\\.co)$/.test(site);\nconst isOrg = gh.owner.type === 'Organization';\n// Bought stars: many stars, almost no forks, issues or other people working on it.\nconst fakeStars = gh.stars >= 1000 && gh.forks < gh.stars * 0.01 && gh.open_issues < 3 && (gh.contributors || 0) <= 1;\nconst flags = c.red_flags || {};\nlet label, reason;\nif (!gh.found) { label = 'Unverified'; reason = 'The repository could not be read.'; }\nelse if (c.is_ai === false) { label = 'Not AI'; reason = 'Not an AI tool.'; }\nelse if (gh.archived || gh.readme_chars < 200) { label = 'Unverified'; reason = gh.archived ? 'The repository is archived.' : 'The repository has no README.'; }\nelse if (fakeStars) { label = 'Unverified'; reason = `Signs of bought stars: ${gh.stars} stars, ${gh.forks} forks, ${gh.open_issues} open issues, ${gh.contributors || 0} contributor(s).`; }\nelse if (flags.unsafe_or_scam || flags.not_working) { label = 'Disputed'; reason = flags.reason || 'Reported as unsafe or not working.'; }\nelse if (indep.length) { label = 'Corroborated'; reason = 'Independent coverage in the last 14 days: ' + [...new Set(indep.map(a => a.domain))].join(', ') + '.'; }\nelse if (isOrg && companySite) { label = 'Official'; reason = `Published by ${gh.owner.name || gh.owner.login} (${site}); no independent article yet.`; }\nelse { label = 'Community'; reason = 'Only the repository and social posts talk about it so far.'; }\n// Score: each part on a log scale, so one huge number does not decide alone. X posts carry no counts here: 20 each.\nconst lg = (n) => Math.log10(1 + Math.max(0, Number(n) || 0));\nconst discussion = t.upvotes + t.comments + 20 * t.x_posts.length;\nconst score = 3 * lg(gh.stars_14d === null ? 0 : gh.stars_14d) + 2 * lg(discussion) + 1.5 * indep.length + 0.5 * lg(gh.forks_14d);\nconst k = (n) => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\\.0$/, '') + 'k' : String(n);\nconst starsGain = gh.stars_14d === null ? 'gain not counted yet' : `+${k(gh.stars_14d)}${gh.stars_capped ? '+' : ''} in 14 days, +${k(gh.stars_7d)} last 7`;\n// Only the discussion numbers that exist are shown (no \"0 upvotes\" for a tool talked about on X only).\nconst talk = [t.upvotes ? k(t.upvotes) + ' upvotes' : '', t.comments ? k(t.comments) + ' comments' : '', t.x_posts.length ? t.x_posts.length + ' X post' + (t.x_posts.length > 1 ? 's' : '') : ''].filter(Boolean);\nconst stats = [`${k(gh.stars)} stars (${starsGain})`, `${k(gh.forks)} forks (+${gh.forks_14d}${gh.forks_capped ? '+' : ''})`, ...talk].join(' · ');\nconst STATUS = { confirmed: 'Confirmed', stated_only: 'Stated by the tool only', reported_by_users: 'Reported by users', not_confirmed: 'Not confirmed', contradicted: 'Contradicted' };\nconst card = { kind: c.kind || 'tool', one_line: c.one_line || gh.description, what_it_is: c.what_it_is || '', how_it_works: c.how_it_works || '', what_people_said: c.what_people_said || '',\n  likes: [].concat(c.likes || []).slice(0, 3), pauses: [].concat(c.pauses || []).slice(0, 3), safety: c.safety || '', my_take: c.my_take || '', statements: [].concat(c.statements || []) };\nconst howTitle = card.kind === 'docs' ? \"What's inside\" : 'How it works';\nconst full = [\n  stats, '', 'What it is: ' + card.what_it_is, '', howTitle + ': ' + card.how_it_works, '', 'What people said: ' + card.what_people_said, '',\n  '👍 Likes: ' + card.likes.join('; '), '🤔 Pause: ' + card.pauses.join('; '), '', 'Safety: ' + card.safety, '', 'My take: ' + card.my_take,\n].join('\\n');\nconst threadUrls = t.threads.map(x => x.url);\nconst posts = [].concat(s.posts || []).map(p => ({ url: p.url, linked_url: p.linked_url || '', published_at: p.published_at || null, title: p.title || '', source: p.source }));\nconst evidence = [...ci.articles.map(a => ({ url: a.url, published: a.date === 'unknown' ? null : a.date, when: a.in_window ? 'recent' : 'background' }))];\nconst archive_row = {\n  run_id: s.run_id, cluster_id: 'gh:' + s.repo, found_on: s.found_on, mode: '7days', keywords: 'AI tools', title: s.name, label, claim: card.one_line,\n  gist: card.one_line + ' ' + stats + '. My take: ' + card.my_take,\n  explainer: { what_happened: full, status_points: card.statements.map(p => ({ point: p.text, status: STATUS[p.status] || p.status, source: p.source || '' })),\n    why_it_matters: card.my_take, open_question: card.pauses[0] || '', tool_card: card, stats, label_reason: reason },\n  official_links: [gh.url, gh.homepage].filter(Boolean).join('\\n'), supporting_links: indep.map(a => a.url).join('\\n'), contradicting_links: '',\n  evidence: JSON.stringify(evidence), search_terms: [s.name, s.repo].join(', '), posts,\n};\nconst lastRelease = gh.releases.length ? gh.releases[0].published_at : null;\nreturn [{ json: { ok: true, repo: s.repo, name: s.name, label, reason, score: Math.round(score * 100) / 100, stats, card, gh: { ...gh },\n  discussion: { upvotes: t.upvotes, comments: t.comments, x_posts: t.x_posts.length, threads: threadUrls }, articles: indep,\n  archive_row, snapshot: { repo: s.repo, stars: gh.stars, forks: gh.forks, open_issues: gh.open_issues, stars_14d: gh.stars_14d, stars_7d: gh.stars_7d, forks_14d: gh.forks_14d, label, last_release: lastRelease },\n  problems: [...g.problems, ...t.problems] } }];\n"
+      }
+    },
+    {
+      "id": "tr-mark-card-failed",
+      "name": "Mark Card Failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5100,
+        940
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// The card could not be written (no complete answer from either model): the tool comes back as not checked.\nconst s = $('Store Settings').first().json;\nconst e = $json.error || {};\nreturn [{ json: { ok: false, repo: s.repo, name: s.name, problems: ['Card for ' + s.name + ' not written: ' + String(e.message || e || 'no answer').slice(0, 120)] } }];"
+      }
+    }
+  ],
+  "connections": {
+    "When Called By Tool Radar": {
+      "main": [
+        [
+          {
+            "node": "Store Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Settings": {
+      "main": [
+        [
+          {
+            "node": "Read Repo (GitHub)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Repo (GitHub)": {
+      "main": [
+        [
+          {
+            "node": "Read Owner (GitHub)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Owner (GitHub)": {
+      "main": [
+        [
+          {
+            "node": "Read Recent Stars (GitHub)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Recent Stars (GitHub)": {
+      "main": [
+        [
+          {
+            "node": "Read Recent Forks (GitHub)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Recent Forks (GitHub)": {
+      "main": [
+        [
+          {
+            "node": "Read Releases (GitHub)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Releases (GitHub)": {
+      "main": [
+        [
+          {
+            "node": "Read Top Issues (GitHub)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Top Issues (GitHub)": {
+      "main": [
+        [
+          {
+            "node": "Read README (GitHub)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read README (GitHub)": {
+      "main": [
+        [
+          {
+            "node": "Count Contributors (GitHub)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count Contributors (GitHub)": {
+      "main": [
+        [
+          {
+            "node": "Sum Up GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sum Up GitHub": {
+      "main": [
+        [
+          {
+            "node": "Build Thread Calls",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Thread Calls": {
+      "main": [
+        [
+          {
+            "node": "Route By Thread Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By Thread Source": {
+      "main": [
+        [
+          {
+            "node": "Read Reddit Thread (ScrapeCreators)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read HN Thread (HN Algolia)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Threads",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Read Reddit Thread (ScrapeCreators)": {
+      "main": [
+        [
+          {
+            "node": "Merge Threads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read HN Thread (HN Algolia)": {
+      "main": [
+        [
+          {
+            "node": "Merge Threads",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Threads": {
+      "main": [
+        [
+          {
+            "node": "Sum Up Threads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sum Up Threads": {
+      "main": [
+        [
+          {
+            "node": "Search Articles (Serper)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Articles (Serper)": {
+      "main": [
+        [
+          {
+            "node": "Pick Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Articles": {
+      "main": [
+        [
+          {
+            "node": "Read Articles (via Read Web Pages)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Articles (via Read Web Pages)": {
+      "main": [
+        [
+          {
+            "node": "Build Card Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Card Input": {
+      "main": [
+        [
+          {
+            "node": "Write Tool Card (via Ask Venice)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Tool Card (via Ask Venice)": {
+      "main": [
+        [
+          {
+            "node": "Assign Tool Label",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Card Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "errorWorkflow": "",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": "wBZeFradgR3gpJiU"
+  },
+  "active": false
+}

@@ -493,7 +493,7 @@
             },
             {
               "name": "timeframe",
-              "value": "={{ $('Store Settings').first().json.window_days == 1 ? 'day' : 'week' }}"
+              "value": "={{ $('Store Settings').first().json.window <= 1 ? 'day' : ($('Store Settings').first().json.window <= 7 ? 'week' : 'month') }}"
             },
             {
               "name": "trim",
@@ -522,7 +522,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const s = $('Store Settings').first().json;\n// The pool goes to the filter; the cap per angle is applied after repeats and trash are removed (Apply Filter Decisions).\nconst max = s.pool_size;\n// 7 Dec 2026: Reddit and HN search ignore quotes, so a post must name the topic's subject (an item of the wide angle's first word group) as a whole word or phrase.\nconst subj = [].concat(s.subject_words || []).map(w => String(w).toLowerCase().trim()).filter(Boolean);\nconst escRe = (w) => w.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nconst subjRe = subj.length ? new RegExp('(^|[^a-z0-9$])(' + subj.map(escRe).join('|') + ')(?![a-z0-9])', 'i') : null;\nconst aboutSubject = (t) => !subjRe || subjRe.test(String(t || ''));\nconst seen = new Map();\nfor (const it of $input.all()) {\n  for (const p of (it.json.posts || [])) {\n    if (!p || !p.id || seen.has(p.id)) continue;\n    seen.set(p.id, p);\n  }\n}\nconst isReddit = (u) => { const m = String(u || '').match(/^https?:\\/\\/([^\\/?#:]+)/i); return !m || /(^|\\.)(reddit\\.com|redd\\.it)$/i.test(m[1]); };\nconst ranked = [...seen.values()]\n  .filter(p => aboutSubject(p.title + ' ' + (p.selftext || '') + ' ' + (p.url || '')) && (p.score || 0) >= s.reddit_min_score && (p.num_comments || 0) >= s.reddit_min_comments)\n  .sort((a, b) => ((b.score || 0) + (b.num_comments || 0)) - ((a.score || 0) + (a.num_comments || 0)))\n  .slice(0, max);\nreturn ranked.map(p => ({ json: {\n  source: 'reddit',\n  source_id: 'reddit:' + p.id,\n  title: String(p.title || '').slice(0, 300),\n  url: p.permalink ? 'https://www.reddit.com' + p.permalink : (p.url && /reddit\\.com\\/r\\/[^\\/]+\\/comments\\//i.test(p.url) ? p.url : 'https://www.reddit.com/comments/' + p.id),\n  linked_url: p.url && /^https?:/i.test(p.url) && !isReddit(p.url) ? p.url : '',\n  published_at: p.created_at_iso || (p.created_utc ? new Date(p.created_utc * 1000).toISOString() : null),\n  text: String(p.selftext || '').replace(/\\s+/g, ' ').slice(0, 600),\n  engagement: (p.score || 0) + (p.num_comments || 0),\n} }));"
+        "jsCode": "const s = $('Store Settings').first().json;\n// The pool goes to the filter; the cap per angle is applied after repeats and trash are removed (Apply Filter Decisions).\nconst max = s.pool_size;\n// 7 Dec 2026: Reddit and HN search ignore quotes, so a post must name the topic's subject (an item of the wide angle's first word group) as a whole word or phrase.\nconst subj = [].concat(s.subject_words || []).map(w => String(w).toLowerCase().trim()).filter(Boolean);\nconst escRe = (w) => w.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nconst subjRe = subj.length ? new RegExp('(^|[^a-z0-9$])(' + subj.map(escRe).join('|') + ')(?![a-z0-9])', 'i') : null;\nconst aboutSubject = (t) => !subjRe || subjRe.test(String(t || ''));\nconst seen = new Map();\nfor (const it of $input.all()) {\n  for (const p of (it.json.posts || [])) {\n    if (!p || !p.id || seen.has(p.id)) continue;\n    seen.set(p.id, p);\n  }\n}\n// Windows over 7 days search Reddit's month, so posts older than the window are dropped here (Tool Radar, 14 days).\nconst cutoff = s.window > 7 ? Date.now() - s.window * 86400000 : 0;\nconst inWindow = (p) => !cutoff || ((p.created_utc ? p.created_utc * 1000 : Date.parse(p.created_at_iso || '')) || 0) >= cutoff;\nconst isReddit = (u) => { const m = String(u || '').match(/^https?:\\/\\/([^\\/?#:]+)/i); return !m || /(^|\\.)(reddit\\.com|redd\\.it)$/i.test(m[1]); };\nconst ranked = [...seen.values()]\n  .filter(p => inWindow(p) && aboutSubject(p.title + ' ' + (p.selftext || '') + ' ' + (p.url || '')) && (p.score || 0) >= s.reddit_min_score && (p.num_comments || 0) >= s.reddit_min_comments)\n  .sort((a, b) => ((b.score || 0) + (b.num_comments || 0)) - ((a.score || 0) + (a.num_comments || 0)))\n  .slice(0, max);\nreturn ranked.map(p => ({ json: {\n  source: 'reddit',\n  source_id: 'reddit:' + p.id,\n  title: String(p.title || '').slice(0, 300),\n  url: p.permalink ? 'https://www.reddit.com' + p.permalink : (p.url && /reddit\\.com\\/r\\/[^\\/]+\\/comments\\//i.test(p.url) ? p.url : 'https://www.reddit.com/comments/' + p.id),\n  linked_url: p.url && /^https?:/i.test(p.url) && !isReddit(p.url) ? p.url : '',\n  published_at: p.created_at_iso || (p.created_utc ? new Date(p.created_utc * 1000).toISOString() : null),\n  text: String(p.selftext || '').replace(/\\s+/g, ' ').slice(0, 600),\n  engagement: (p.score || 0) + (p.num_comments || 0),\n} }));"
       }
     },
     {
@@ -574,7 +574,7 @@
             },
             {
               "name": "numericFilters",
-              "value": "={{ 'created_at_i>' + Math.floor(Date.now() / 1000 - ($('Store Settings').first().json.window > 1 ? 7 : 2) * 86400) }}"
+              "value": "={{ 'created_at_i>' + Math.floor(Date.now() / 1000 - ($('Store Settings').first().json.window > 7 ? $('Store Settings').first().json.window : ($('Store Settings').first().json.window > 1 ? 7 : 2)) * 86400) }}"
             },
             {
               "name": "hitsPerPage",
@@ -831,7 +831,7 @@
           "parameters": [
             {
               "name": "query",
-              "value": "={{ $json.term + ' min_faves:' + $('Store Settings').first().json.x_min_likes + ' min_retweets:' + $('Store Settings').first().json.x_min_retweets + ' -filter:replies -filter:retweets within_time:' + ($('Store Settings').first().json.window === 1 ? '24h' : '7d') }}"
+              "value": "={{ $json.term + ' min_faves:' + $('Store Settings').first().json.x_min_likes + ' min_retweets:' + $('Store Settings').first().json.x_min_retweets + ' -filter:replies -filter:retweets within_time:' + ($('Store Settings').first().json.window === 1 ? '24h' : $('Store Settings').first().json.window + 'd') }}"
             },
             {
               "name": "queryType",
@@ -1365,7 +1365,7 @@
     "saveDataErrorExecution": "all",
     "saveDataSuccessExecution": "all",
     "callerPolicy": "workflowsFromAList",
-    "callerIds": "ccResearchPipe01"
+    "callerIds": "ccResearchPipe01,wBZeFradgR3gpJiU"
   },
   "active": false
 }

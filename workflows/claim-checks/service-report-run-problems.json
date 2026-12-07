@@ -128,7 +128,7 @@
     "timezone": "Europe/Rome",
     "executionOrder": "v1",
     "callerPolicy": "workflowsFromAList",
-    "callerIds": "ccResearchPipe01"
+    "callerIds": "ccResearchPipe01,wBZeFradgR3gpJiU"
   },
   "active": false
 }

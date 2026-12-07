@@ -1,0 +1,1544 @@
+{
+  "id": "wBZeFradgR3gpJiU",
+  "name": "Claim Checks | Tool Radar — Weekly Run",
+  "nodes": [
+    {
+      "id": "tr-title-note",
+      "name": "Title Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "content": "# Claim Checks | Tool Radar — Weekly Run\n\nEvery Monday at 07:00 (Rome) this workflow reports the AI tools people used and discussed most in the last 14 days: Claude skills and plugins, MCP servers, agents, apps and dev tools, guides and learning repositories. Being new does not count; use and discussion do.\n\n**What it does:** collects posts from Reddit, Hacker News and X (5 angles), adds new AI repositories from GitHub search, finds the tools behind the posts, checks the best 12 one by one with \"Check Tool\", and sends two lists of 5: Corroborated or Official, and Community. Unverified, disputed and non-AI tools are left out.\n\n**Output:** a detailed PDF report (Google Drive, by email) and short cards in Telegram. Each listed tool is saved in the stories archive with a number, so `dig <number>` and questions work in the bot. One snapshot per checked tool goes to `tool_snapshots`.\n\n**Uses:** Collect Findings, Ask Venice, Check Tool, Report Run Problems. Credentials: Airtable, GitHub, Postgres, Google Drive, Gmail, Telegram (Claim Checks bot).",
+        "height": 320,
+        "width": 7600,
+        "color": 7
+      }
+    },
+    {
+      "id": "tr-the-flow",
+      "name": "The Flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        7640,
+        0
+      ],
+      "parameters": {
+        "content": "## The Flow\n\n1. Store Settings: run id, 14-day window, 5 angles, GitHub topics, limits (12 checks, lists of 5).\n2. Collect posts: 15 Collect Findings calls; the kept posts are read back from Airtable.\n3. GitHub search: new repositories (last 60 days) on 5 AI topics.\n4. Find tools: the model lists the tools named in the posts; code adds every GitHub link and the search results, one entry per repository.\n5. Pick: each repository is read once; tools from the last 3 reports return only with a bigger star gain; the best 12 are checked.\n6. Check Tool (one call per tool): GitHub numbers, threads, articles, card, label, score.\n7. Report: 5 Corroborated/Official + 5 Community, archive rows, PDF, email, Telegram, snapshots, one problem alert.",
+        "height": 320,
+        "width": 900,
+        "color": 5
+      }
+    },
+    {
+      "id": "tr-entry-note",
+      "name": "Entry Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {
+        "content": "## Entry\n\nEvery Monday at 07:00 (Rome). Store Settings keeps the run id, the 14-day window, the 5 angles with their queries and subject words, the GitHub topics and the limits.",
+        "height": 740,
+        "width": 500,
+        "color": 4
+      }
+    },
+    {
+      "id": "tr-every-monday-at-7",
+      "name": "Every Monday At 7",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        60,
+        720
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tr-store-settings",
+      "name": "Store Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        720
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "trs-1",
+              "name": "run_id",
+              "type": "string",
+              "value": "={{ 'TR-' + $now.setZone('Europe/Rome').toFormat('yyyyMMdd-HHmmss') }}"
+            },
+            {
+              "id": "trs-2",
+              "name": "found_on",
+              "type": "string",
+              "value": "={{ $now.setZone('Europe/Rome').toFormat('yyyy-MM-dd') }}"
+            },
+            {
+              "id": "trs-3",
+              "name": "window_days",
+              "type": "number",
+              "value": 14
+            },
+            {
+              "id": "trs-4",
+              "name": "angles",
+              "type": "array",
+              "value": "[{\"category\": \"skills\", \"angle\": \"New and trending AI tools: Claude skills, plugins and agent skills\", \"phrase\": \"Claude Code skills\", \"x_query\": \"(\\\"claude code\\\" OR \\\"agent skills\\\" OR \\\"claude skills\\\") (skill OR skills OR plugin) github\", \"subject_words\": [\"skill\", \"skills\", \"plugin\", \"plugins\", \"claude code\"]}, {\"category\": \"mcp\", \"angle\": \"New and trending AI tools: MCP servers\", \"phrase\": \"MCP server\", \"x_query\": \"(\\\"MCP server\\\" OR \\\"model context protocol\\\") github\", \"subject_words\": [\"mcp\", \"model context protocol\"]}, {\"category\": \"agents\", \"angle\": \"New and trending AI tools: AI agents and agent frameworks\", \"phrase\": \"open source AI agent\", \"x_query\": \"(\\\"AI agent\\\" OR \\\"coding agent\\\" OR \\\"agent framework\\\") (\\\"open source\\\" OR github)\", \"subject_words\": [\"agent\", \"agents\", \"agentic\"]}, {\"category\": \"apps\", \"angle\": \"New and trending AI tools: open-source AI apps and developer tools\", \"phrase\": \"open source AI tool github\", \"x_query\": \"(\\\"open source\\\" OR \\\"open-source\\\") (LLM OR \\\"AI app\\\" OR \\\"AI tool\\\") github.com\", \"subject_words\": [\"github\", \"open source\", \"open-source\", \"self-hosted\"]}, {\"category\": \"guides\", \"angle\": \"New and trending AI tools: guides, docs and learning repositories\", \"phrase\": \"AI engineering guide github\", \"x_query\": \"(\\\"awesome list\\\" OR \\\"free course\\\" OR handbook OR guide) (LLM OR \\\"AI agents\\\" OR Claude) github\", \"subject_words\": [\"guide\", \"course\", \"awesome\", \"tutorial\", \"handbook\", \"learn\"]}]"
+            },
+            {
+              "id": "trs-5",
+              "name": "repo_topics",
+              "type": "array",
+              "value": "[\"mcp\", \"claude-code\", \"ai-agents\", \"llm\", \"agent-skills\"]"
+            },
+            {
+              "id": "trs-6",
+              "name": "new_repo_days",
+              "type": "number",
+              "value": 60
+            },
+            {
+              "id": "trs-7",
+              "name": "min_new_repo_stars",
+              "type": "number",
+              "value": 200
+            },
+            {
+              "id": "trs-8",
+              "name": "max_candidates",
+              "type": "number",
+              "value": 40
+            },
+            {
+              "id": "trs-9",
+              "name": "max_checks",
+              "type": "number",
+              "value": 12
+            },
+            {
+              "id": "trs-10",
+              "name": "list_size",
+              "type": "number",
+              "value": 5
+            },
+            {
+              "id": "trs-11",
+              "name": "recipient",
+              "type": "string",
+              "value": "you@example.com"
+            },
+            {
+              "id": "trs-12",
+              "name": "recipient_chats",
+              "type": "object",
+              "value": "{\"you@example.com\": \"YOUR_TELEGRAM_CHAT_ID\"}"
+            },
+            {
+              "id": "trs-13",
+              "name": "reports_folder_id",
+              "type": "string",
+              "value": "YOUR_DRIVE_REPORTS_FOLDER_ID"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tr-posts-note",
+      "name": "Posts Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        400
+      ],
+      "parameters": {
+        "content": "## Collect Posts\n\nOne Collect Findings call per angle and source (5 × Reddit, Hacker News, X) over 14 days. Collect Findings filters and saves the kept posts in Airtable Findings; they are read back by run id.",
+        "height": 740,
+        "width": 700,
+        "color": 6
+      }
+    },
+    {
+      "id": "tr-build-source-calls",
+      "name": "Build Source Calls",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: one Collect Findings call per angle and source (5 angles × Reddit, Hacker News, X); X gets its own boolean query.\nconst s = $('Store Settings').first().json;\nconst calls = [];\nfor (const a of s.angles) for (const source of ['reddit', 'hacker_news', 'x']) {\n  calls.push({ run_id: s.run_id, keywords: ['AI tools'], keyword: 'AI tools', angle: a.angle, search_phrase: a.phrase,\n    query: source === 'x' ? a.x_query : a.phrase, source, subject_words: a.subject_words, mode: '7days',\n    window_days: s.window_days, trend_terms: [], check_duplicates: false });\n}\nreturn calls.map(json => ({ json }));\n"
+      }
+    },
+    {
+      "id": "tr-collect-from-sources-via-collect-finding",
+      "name": "Collect From Sources (via Collect Findings)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        720,
+        720
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ccCollectFind001",
+          "cachedResultName": "Claim Checks | Collect Findings"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "tr-read-kept-findings-airtable-findings",
+      "name": "Read Kept Findings (Airtable Findings)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        940,
+        720
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.airtable.com/v0/YOUR_AIRTABLE_BASE_ID/YOUR_AIRTABLE_FINDINGS_TABLE_ID",
+        "options": {
+          "timeout": 30000,
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "offset",
+                    "value": "={{ $response.body.offset }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.offset }}",
+              "limitPagesFetched": true,
+              "maxRequests": 5
+            }
+          }
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "filterByFormula",
+              "value": "=AND({run_id}='{{ $('Store Settings').first().json.run_id }}', {kept})"
+            },
+            {
+              "name": "pageSize",
+              "value": "100"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Airtable"
+        }
+      }
+    },
+    {
+      "id": "tr-github-search-note",
+      "name": "GitHub Search Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        400
+      ],
+      "parameters": {
+        "content": "## New AI Repositories\n\nGitHub search, one query per topic (mcp, claude-code, ai-agents, llm, agent-skills): repositories created in the last 60 days with more than 200 stars, most stars first.",
+        "height": 740,
+        "width": 480,
+        "color": 3
+      }
+    },
+    {
+      "id": "tr-build-repo-searches",
+      "name": "Build Repo Searches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "executeOnce": true,
+      "position": [
+        1160,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: one GitHub search per AI topic (GitHub search cannot OR topics), all limited to repositories created in the last 60 days.\nconst s = $('Store Settings').first().json;\nconst since = $now.minus({ days: s.new_repo_days }).toFormat('yyyy-MM-dd');\nreturn s.repo_topics.map(t => ({ json: { topic: t, q: `topic:${t} created:>${since} stars:>${s.min_new_repo_stars}` } }));\n"
+      }
+    },
+    {
+      "id": "tr-search-new-ai-repos-github",
+      "name": "Search New AI Repos (GitHub)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        1380,
+        720
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.github.com/search/repositories",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.q }}"
+            },
+            {
+              "name": "sort",
+              "value": "stars"
+            },
+            {
+              "name": "order",
+              "value": "desc"
+            },
+            {
+              "name": "per_page",
+              "value": "10"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "GitHub Readonly Public Repos"
+        }
+      }
+    },
+    {
+      "id": "tr-find-tools-note",
+      "name": "Find Tools Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        400
+      ],
+      "parameters": {
+        "content": "## Find And Pick Tools\n\nThe model (Kimi K2.6, strict JSON) lists the tools the posts name; a tool named without a link gets one GitHub search by name (kept only on an exact name match); code adds every GitHub link in the posts and the search results, one entry per repository. Each repository is read once (moved and archived ones drop out). A tool from the last 3 reports comes back only when it gained more stars since then than in its 7 days before. The best 12 by posts and stars are checked.",
+        "height": 740,
+        "width": 1600,
+        "color": 5
+      }
+    },
+    {
+      "id": "tr-build-tool-finder-input",
+      "name": "Build Tool Finder Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: one compact list of the kept posts for the model (id, source, title, text, links), the GitHub search results, and the problems of the collection.\nconst s = $('Store Settings').first().json;\nconst errText = (e) => String(typeof e === 'string' ? e : (e && (e.message || e.description || JSON.stringify(e))) || 'unknown error').replace(/\\s+/g, ' ').slice(0, 160);\nconst label = { reddit: 'Reddit', hacker_news: 'Hacker News', x: 'X' };\nconst calls = $('Build Source Calls').all().map(i => i.json);\nconst problems = [];\n$('Collect From Sources (via Collect Findings)').all().forEach((it, idx) => {\n  const c = calls[(it.pairedItem && typeof it.pairedItem.item === 'number') ? it.pairedItem.item : idx] || {};\n  const name = `${label[c.source] || c.source} for \"${c.angle}\"`;\n  if (it.json.status === 'failed' || (it.json.error && !('status' in it.json))) problems.push(`${name} failed: ${errText(it.json.error)}`);\n  else if (it.json.failed_searches) problems.push(`${name}: ${it.json.failed_searches} of ${it.json.searches} searches failed; the others were used.`);\n});\nconst catOf = Object.fromEntries(s.angles.map(a => [a.angle, a.category]));\nconst recs = $('Read Kept Findings (Airtable Findings)').all().flatMap(i => i.json.records || []);\nconst findings = recs.map((r, n) => { const f = r.fields || {};\n  return { id: 'f' + (n + 1), source: f.source || '', title: String(f.title || '').slice(0, 200), summary: String(f.summary || '').slice(0, 600),\n    url: f.url || '', linked_url: f.linked_url || '', published_at: f.published_at || null, category: catOf[f.angle] || '' }; });\nconst search_repos = [];\n$('Search New AI Repos (GitHub)').all().forEach(it => {\n  if (it.json.error) { problems.push('GitHub search failed: ' + errText(it.json.error)); return; }\n  (it.json.items || []).forEach(r => search_repos.push({ full_name: r.full_name, stars: r.stargazers_count, description: String(r.description || '').slice(0, 160) }));\n});\nconst prompt_posts = findings.map(f => ({ id: f.id, source: f.source, title: f.title, text: f.summary, links: [f.url, f.linked_url].filter(Boolean) }));\nreturn [{ json: { findings, search_repos, prompt_posts, problems } }];\n"
+      }
+    },
+    {
+      "id": "tr-find-tools-in-posts-via-ask-venice",
+      "name": "Find Tools In Posts (via Ask Venice)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        1820,
+        720
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RzRuzMVi64lHyHwy",
+          "cachedResultName": "Claim Checks | Ask Venice"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "step": "Find Tools In Posts",
+            "body": "={{ { model: 'kimi-k2-6', temperature: 0, max_tokens: 3000, venice_parameters: { disable_thinking: true }, response_format: { type: 'json_schema', json_schema: { name: 'tools', strict: true, schema: {\"type\": \"object\", \"properties\": {\"tools\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}, \"repo\": {\"type\": \"string\"}, \"category\": {\"type\": \"string\", \"enum\": [\"skills\", \"mcp\", \"agents\", \"apps\", \"guides\"]}, \"finding_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\"} } }, \"additionalProperties\": false, \"required\": [\"name\", \"repo\", \"category\", \"finding_ids\"]} } }, \"additionalProperties\": false, \"required\": [\"tools\"]} } }, messages: [{ role: 'system', content: \"<role>You find the AI tools that social posts talk about, so each tool can be checked on GitHub.</role>\\n\\n<rules>\\n1. A tool is something people can install, run or read from a public code repository and that is about AI: a skill or plugin for an AI assistant, an MCP server, an agent or agent framework, an app or developer tool built on AI models, a library, or a guide, course, docs or learning repository about AI.\\n2. List a tool only when a post names it or links to it. Never add a tool from your own knowledge.\\n3. repo: \\\"owner/name\\\" exactly as a GitHub link in a post shows it. With no GitHub link, give the repository only when you are certain it is the tool's official one; otherwise \\\"\\\".\\n4. finding_ids: every post id that is about this tool. One tool appears once.\\n5. category: skills (skills, plugins, agent skills), mcp (MCP servers), agents (agents and agent frameworks), apps (apps and developer tools), guides (guides, courses, docs, awesome lists).\\n6. Leave out: companies or products with no code (a closed model, a paid SaaS with no repository), model releases, general news, opinions, and posts that only ask a question.\\n7. When no post names a tool, return {\\\"tools\\\": []}.\\n</rules>\\n\\n<example>\\n<output>{\\\"tools\\\":[{\\\"name\\\":\\\"Example MCP\\\",\\\"repo\\\":\\\"example-org/example-mcp\\\",\\\"category\\\":\\\"mcp\\\",\\\"finding_ids\\\":[\\\"f3\\\",\\\"f7\\\"]}]}</output>\\n</example>\\n\" }, { role: 'user', content: '<posts>' + JSON.stringify($json.prompt_posts) + '</posts>' }] } }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      }
+    },
+    {
+      "id": "tr-build-tool-list",
+      "name": "Build Tool List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2040,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: merges the repositories from three places (GitHub links in posts, the model's tool list, GitHub search) into one list, one entry per repository.\nconst s = $('Store Settings').first().json;\nconst fi = $('Build Tool Finder Input').first().json;\nlet found = [];\ntry { found = ($('Find Tools In Posts (via Ask Venice)').first().json.output || {}).tools || []; } catch (e) { found = []; }\nconst NOT_REPO = new Set(['orgs', 'topics', 'features', 'sponsors', 'marketplace', 'settings', 'search', 'collections', 'trending', 'about', 'login', 'apps', 'enterprise', 'pricing', 'site', 'readme', 'security', 'notifications', 'users', 'issues', 'pulls', 'explore', 'codespaces', 'customer-stories']);\nconst tools = new Map();\nconst add = (repo, name, category) => {\n  repo = String(repo || '').trim().replace(/\\.git$/i, '').replace(/[).,;:'\"]+$/, '');\n  const [o, n] = repo.split('/');\n  if (!o || !n || NOT_REPO.has(o.toLowerCase()) || !/^[A-Za-z0-9_.-]+$/.test(o + n)) return null;\n  const k = (o + '/' + n).toLowerCase();\n  if (!tools.has(k)) tools.set(k, { repo: o + '/' + n, name: name || n, category: category || '', posts: [], search_stars: 0 });\n  const t = tools.get(k);\n  if (name && t.name === n) t.name = name;\n  if (category && !t.category) t.category = category;\n  return t;\n};\nconst addPost = (t, f) => { if (t && f && !t.posts.some(p => p.url === f.url)) t.posts.push({ source: f.source, url: f.url, linked_url: f.linked_url, published_at: f.published_at, title: f.title }); };\nconst ghRe = /github\\.com\\/([A-Za-z0-9_.-]+)\\/([A-Za-z0-9_.-]+)/gi;\nfor (const f of fi.findings) for (const m of [f.url, f.linked_url, f.summary, f.title].join(' ').matchAll(ghRe)) addPost(add(m[1] + '/' + m[2], '', f.category), f);\nconst byId = Object.fromEntries(fi.findings.map(f => [f.id, f]));\n// A tool named without a link takes the most-starred repository whose name is the tool's name (an \"mcp\" or \"server\" ending ignored), with at least 50 stars.\nconst norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^mcp/, '').replace(/(mcpserver|server|mcp)$/, '');\nconst lookups = $('Build Repo Lookups').all().map(i => i.json);\nconst resolved = {};\n$('Search Repo By Name (GitHub)').all().forEach((it, idx) => {\n  const name = (lookups[idx] || {}).name; if (!name || norm(name).length < 3) return;\n  const hit = (it.json.items || []).find(r => norm(r.name) === norm(name) && (r.stargazers_count || 0) >= 50);\n  if (hit) resolved[name] = hit.full_name;\n});\nfor (const t of found) { const tt = add(t.repo || resolved[t.name], t.name, t.category); (t.finding_ids || []).forEach(id => addPost(tt, byId[id])); }\nfor (const r of fi.search_repos) { const t = add(r.full_name, '', ''); if (t) t.search_stars = Math.max(t.search_stars, r.stars || 0); }\nconst list = [...tools.values()].sort((a, b) => b.posts.length - a.posts.length || b.search_stars - a.search_stars).slice(0, s.max_candidates);\n// An empty list still goes on (one empty entry), so the report says \"none this week\".\nreturn list.length ? list.map(json => ({ json })) : [{ json: { repo: '', name: '', category: '', posts: [], search_stars: 0 } }];\n"
+      }
+    },
+    {
+      "id": "tr-read-each-repo-github",
+      "name": "Read Each Repo (GitHub)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "position": [
+        2260,
+        720
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.github.com/repos/' + ($json.repo || 'none/none') }}",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "GitHub Readonly Public Repos"
+        }
+      }
+    },
+    {
+      "id": "tr-read-recent-snapshots-postgres",
+      "name": "Read Recent Snapshots",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        2480,
+        720
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- The latest snapshot of each tool listed in the last 3 weekly reports (21 days), for the repeat rule.\nSELECT DISTINCT ON (repo) repo, taken_on::text AS taken_on, stars, stars_7d, listed\nFROM claim_checks.tool_snapshots\nWHERE taken_on >= current_date - 21 AND listed <> 'none'\nORDER BY repo, taken_on DESC;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "id": "tr-pick-tools-to-check",
+      "name": "Pick Tools To Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2700,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: one pre-score per tool from its posts and stars, the repeat rule against the last reports, and the best max_checks go to Check Tool.\nconst s = $('Store Settings').first().json;\nconst list = $('Build Tool List').all().map(i => i.json);\nconst repos = $('Read Each Repo (GitHub)').all().map(i => i.json);\nconst snaps = Object.fromEntries($('Read Recent Snapshots').all().map(i => i.json).filter(j => j.repo).map(j => [String(j.repo).toLowerCase(), j]));\nconst seen = new Set(), picks = [], repeats = [];\nlist.forEach((t, i) => {\n  const r = repos[i] || {};\n  if (!r.full_name || r.archived || r.disabled) return;           // not found, moved away or archived\n  const k = r.full_name.toLowerCase();\n  if (seen.has(k)) return; seen.add(k);\n  const snap = snaps[k];\n  // Repeat rule: a tool listed in the last 3 weekly reports comes back only when it gained more stars since then than in its 7 days before that report.\n  if (snap && (r.stargazers_count - Number(snap.stars || 0)) <= Number(snap.stars_7d || 0)) { repeats.push(r.full_name); return; }\n  const pre = 3 * t.posts.length + Math.log10(1 + (r.stargazers_count || 0)) + (new Set(t.posts.map(p => p.source)).size > 1 ? 2 : 0);\n  picks.push({ repo: r.full_name, name: t.name || r.name, category: t.category, posts: t.posts, pre,\n    run_id: s.run_id, found_on: s.found_on, window_days: s.window_days });\n});\npicks.sort((a, b) => b.pre - a.pre);\nconst chosen = picks.slice(0, s.max_checks);\nreturn chosen.length ? chosen.map(json => ({ json: { ...json, repeats_skipped: repeats } })) : [{ json: { none: true, repeats_skipped: repeats } }];\n"
+      }
+    },
+    {
+      "id": "tr-any-tools-to-check",
+      "name": "Any Tools To Check?",
+      "notesInFlow": true,
+      "notes": "no: report says none this week",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2920,
+        720
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "tr-any-tools-to-check-c",
+              "leftValue": "={{ $json.none === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "tr-check-note",
+      "name": "Check Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3280,
+        400
+      ],
+      "parameters": {
+        "content": "## Check Each Tool\n\nCheck Tool runs once per tool: GitHub numbers (stars and forks in 14 and 7 days, releases, issues, README), Reddit and Hacker News threads, independent articles, the card, the label and the score. A failed check is listed in the problem alert.",
+        "height": 740,
+        "width": 500,
+        "color": 4
+      }
+    },
+    {
+      "id": "tr-check-each-tool-via-check-tool",
+      "name": "Check Each Tool (via Check Tool)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        3140,
+        720
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ojEBCjmOhRumnOs9",
+          "cachedResultName": "Claim Checks | Check Tool"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "tr-build-tool-report",
+      "name": "Build Tool Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3360,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: ranks the checked tools into the two lists by fixed rules (labels and score) and builds one archive row per listed tool.\nconst s = $('Store Settings').first().json;\nconst checked = $('Check Each Tool (via Check Tool)').isExecuted ? $('Check Each Tool (via Check Tool)').all().map(i => i.json) : [];\nconst ok = checked.filter(j => j.ok === true);\nconst byScore = (a, b) => b.score - a.score;\nconst top = ok.filter(j => j.label === 'Corroborated' || j.label === 'Official').sort(byScore).slice(0, s.list_size);\nconst community = ok.filter(j => j.label === 'Community').sort(byScore).slice(0, s.list_size);\nconst listedRepos = new Set([...top, ...community].map(j => j.repo));\nconst left_out = ok.filter(j => !listedRepos.has(j.repo)).map(j => ({ name: j.name, repo: j.repo, label: j.label }));\nconst not_checked = checked.filter(j => j.ok !== true).map(j => ({ name: j.name || '', repo: j.repo || '', problems: j.problems || [String((j.error && (j.error.message || j.error)) || 'no result')] }));\nconst archive_rows = [...top, ...community].map(j => ({ ...j.archive_row, run_id: s.run_id, found_on: s.found_on }));\nconst snapshots = ok.map(j => ({ ...j.snapshot, run_id: s.run_id, taken_on: s.found_on,\n  listed: top.some(t => t.repo === j.repo) ? 'top' : community.some(t => t.repo === j.repo) ? 'community' : 'none' }));\nreturn [{ json: { top, community, left_out, not_checked, archive_rows, snapshots, checked_count: checked.length } }];\n"
+      }
+    },
+    {
+      "id": "tr-report-note",
+      "name": "Report Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3780,
+        400
+      ],
+      "parameters": {
+        "content": "## Archive And Report\n\nThe 10 listed tools are saved as stories (a tool already in the archive, matched by its repository link, keeps its number and gets a \"checked again\" entry). The report is built with those numbers: a detailed Google Doc exported as PDF (the Doc is then trashed) and short Telegram cards. Each checked tool gets a snapshot row.",
+        "height": 740,
+        "width": 2020,
+        "color": 7
+      }
+    },
+    {
+      "id": "tr-save-or-update-stories-in-archive",
+      "name": "Save Or Update Stories In Archive",
+      "notesInFlow": true,
+      "notes": "Repeat (same repository link or post): keeps its number. New: gets a new number.",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        3580,
+        720
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- One archive row per checked story, with its original posts. A story that shares a post or a linked article with a story\n-- archived by an earlier run is the same story: it keeps that number, gets the new check and any new posts, and a dated \"checked again\" entry in story_updates.\nWITH r AS (\n  SELECT * FROM json_to_recordset($1::json) AS x(run_id text, cluster_id text, found_on date, mode text, keywords text, title text, label text, claim text, gist text, explainer jsonb, official_links text, supporting_links text, contradicting_links text, evidence text, search_terms text, posts jsonb)\n), m AS (\n  SELECT r.*, (SELECT min(s.story_number) FROM claim_checks.stories s\n               WHERE s.run_id <> r.run_id\n                 AND (\n                   -- (a) same story: shares a social post, or the article a post links to\n                   EXISTS (SELECT 1 FROM jsonb_array_elements(s.posts) op,\n                                  jsonb_array_elements(coalesce(r.posts, '[]'::jsonb)) np,\n                                  unnest(ARRAY[np->>'url', np->>'linked_url']) l(link)\n                           WHERE l.link <> '' AND l.link IN (op->>'url', op->>'linked_url'))\n                   -- (b) same story: shares an exact primary-source URL (the same paper, release or report),\n                   --     even when the social posts differ (amplification through other articles)\n                   OR EXISTS (SELECT 1\n                              FROM unnest(string_to_array(concat_ws(E'\\n', nullif(r.official_links,''), nullif(r.supporting_links,'')), E'\\n')) nl(link)\n                              JOIN unnest(string_to_array(concat_ws(E'\\n', nullif(s.official_links,''), nullif(s.supporting_links,'')), E'\\n')) ol(link)\n                                ON btrim(nl.link) = btrim(ol.link)\n                              WHERE btrim(nl.link) LIKE 'http%')\n                 )) AS same_as\n  FROM r\n), old AS (\n  SELECT story_number, label AS old_label FROM claim_checks.stories WHERE story_number IN (SELECT same_as FROM m)\n), upd AS (\n  UPDATE claim_checks.stories s SET label = m.label, claim = m.claim, gist = m.gist, explainer = m.explainer,\n    official_links = m.official_links, supporting_links = m.supporting_links, contradicting_links = m.contradicting_links,\n    evidence = m.evidence, search_terms = m.search_terms,\n    posts = s.posts || coalesce((SELECT jsonb_agg(np) FROM jsonb_array_elements(coalesce(m.posts, '[]'::jsonb)) np\n                                 WHERE NOT s.posts @> jsonb_build_array(jsonb_build_object('url', np->>'url'))), '[]'::jsonb)\n  FROM m WHERE s.story_number = m.same_as\n  RETURNING s.story_number, m.cluster_id\n), noted AS (\n  INSERT INTO claim_checks.story_updates (story_number, question, result, found_new, links)\n  SELECT m.same_as, '',\n    'Checked again on ' || to_char(m.found_on, 'FMDD Mon YYYY') || ' in a run on \"' || m.keywords || '\": '\n      || CASE WHEN o.old_label = m.label THEN 'still ' || m.label ELSE o.old_label || ' → ' || m.label END\n      || '. ' || coalesce(nullif(m.gist, ''), m.claim, ''),\n    o.old_label IS DISTINCT FROM m.label,\n    concat_ws(E'\\n', nullif(m.official_links, ''), nullif(m.supporting_links, ''), nullif(m.contradicting_links, ''))\n  FROM m JOIN old o ON o.story_number = m.same_as\n  RETURNING 1\n), ins AS (\n  INSERT INTO claim_checks.stories (run_id, cluster_id, found_on, mode, keywords, title, label, claim, gist, explainer, official_links, supporting_links, contradicting_links, evidence, search_terms, posts)\n  SELECT run_id, cluster_id, found_on, mode, keywords, title, label, claim, gist, explainer, official_links, supporting_links, contradicting_links, evidence, search_terms, coalesce(posts, '[]'::jsonb) FROM m WHERE same_as IS NULL\n  ON CONFLICT (run_id, cluster_id) DO UPDATE SET label = EXCLUDED.label, claim = EXCLUDED.claim, gist = EXCLUDED.gist, explainer = EXCLUDED.explainer,\n    official_links = EXCLUDED.official_links, supporting_links = EXCLUDED.supporting_links, contradicting_links = EXCLUDED.contradicting_links,\n    evidence = EXCLUDED.evidence, search_terms = EXCLUDED.search_terms, posts = EXCLUDED.posts\n  RETURNING story_number, cluster_id\n)\nSELECT coalesce(json_agg(x ORDER BY x.story_number), '[]'::json) AS saved FROM (SELECT * FROM ins UNION ALL SELECT * FROM upd) x;",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($('Build Tool Report').first().json.archive_rows)] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "id": "tr-build-report-html",
+      "name": "Build Report HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3800,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: builds the detailed PDF (HTML for a Google Doc) and the short Telegram cards, with the story numbers from the archive.\nconst s = $('Store Settings').first().json;\nconst r = $('Build Tool Report').first().json;\nconst saved = ($('Save Or Update Stories In Archive').first().json.saved) || [];\nconst nums = Object.fromEntries(saved.map(x => [x.cluster_id, x.story_number]));\nconst esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst short = (t, n) => { t = String(t || '').replace(/\\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\\s+\\S*$/, '') + '…' : t; };\nconst EMOJI = { Corroborated: '✅✅', Official: '✅', Community: '👥' };\nconst MARK = { confirmed: '✅ confirmed', stated_only: '🔸 stated by the tool only', reported_by_users: '👥 reported by users', not_confirmed: '❔ not confirmed', contradicted: '❌ contradicted' };\nconst date = $now.setZone('Europe/Rome');\nconst title = `Tool Radar · ${date.toFormat('d LLL yyyy')}`;\nconst windowText = `${date.minus({ days: s.window_days }).toFormat('d LLL')} – ${date.toFormat('d LLL yyyy')}`;\nconst num = (j) => nums['gh:' + j.repo];\nconst list = (h, items) => items.map(it => `<li>${esc(it)}</li>`).join('') ? `<p><b>${h}</b></p><ul>${items.map(it => `<li>${esc(it)}</li>`).join('')}</ul>` : '';\nconst cardHtml = (j, i) => { const c = j.card || {}, g = j.gh || {};\n  return [`<h3>${i + 1}. ${num(j) ? '#' + num(j) + ' ' : ''}${esc(j.name)} ${EMOJI[j.label] || ''} <i>${esc(j.label)}</i></h3>`,\n    `<p><a href=\"${esc(g.url || 'https://github.com/' + j.repo)}\">${esc(j.repo)}</a>${g.homepage ? ' · <a href=\"' + esc(g.homepage) + '\">' + esc(g.homepage) + '</a>' : ''}</p>`,\n    `<p><b>${esc(j.stats)}</b> · in the last ${s.window_days} days</p>`, `<p><i>${esc(c.one_line)}</i></p>`,\n    c.what_it_is ? `<p><b>What it is.</b> ${esc(c.what_it_is)}</p>` : '', c.how_it_works ? `<p><b>How it works.</b> ${esc(c.how_it_works)}</p>` : '',\n    c.what_people_said ? `<p><b>What people said.</b> ${esc(c.what_people_said)}</p>` : '',\n    list('Likes', c.likes || []), list('Pause', c.pauses || []), c.safety ? `<p><b>Safety.</b> ${esc(c.safety)}</p>` : '',\n    c.my_take ? `<p><b>My take.</b> ${esc(c.my_take)}</p>` : '',\n    (c.statements || []).length ? `<p><b>What was checked</b></p><ul>${c.statements.map(p => `<li>${esc(MARK[p.status] || p.status)}: ${esc(p.text)}${p.source ? ' (<a href=\"' + esc(p.source) + '\">source</a>)' : ''}</li>`).join('')}</ul>` : '',\n    (j.articles || []).length ? `<p><b>Articles</b></p><ul>${j.articles.map(a => `<li><a href=\"${esc(a.url)}\">${esc(a.domain || a.url)}</a>${a.date ? ' · ' + esc(a.date) : ''}</li>`).join('')}</ul>` : '',\n    ((j.discussion || {}).threads || []).length ? `<p><b>Threads</b></p><ul>${j.discussion.threads.map(u => `<li><a href=\"${esc(u)}\">${esc(u)}</a></li>`).join('')}</ul>` : '',\n    `<p><small>Label: ${esc(j.label)}. ${esc(j.reason)} Score ${esc(j.score)}.</small></p>`].join('\\n'); };\nconst section = (h, items, empty) => `<h2>${h}</h2>` + (items.length ? items.map(cardHtml).join('<hr>') : `<p>${empty}</p>`);\nconst legend = '<p><small>✅✅ Corroborated: an independent article about the tool inside the window. ✅ Official: made by a company with its own site. 👥 Community: only the repository and social posts talk about it. Unverified, disputed and non-AI tools are left out. Marks inside a card: ✅ confirmed, 🔸 stated by the tool only, 👥 reported by users, ❔ not confirmed, ❌ contradicted.</small></p>';\nconst html = `<html><head><meta charset=\"utf-8\"><title>${esc(title)}</title></head><body><h1>${esc(title)}</h1><p>${esc(windowText)} · ${r.checked_count} tools checked</p>${legend}`\n  + section('Top 5: Corroborated and Official', r.top, 'No tool reached Corroborated or Official this week.')\n  + section('Top 5: Community', r.community, 'No community tool this week.')\n  + (r.left_out.length ? `<p><small>${r.left_out.length} more checked tools were left out (lower score, unverified, disputed or not AI).</small></p>` : '')\n  + '</body></html>';\nconst meta = { name: title, mimeType: 'application/vnd.google-apps.document', parents: [s.reports_folder_id] };\nconst b = 'tr_report_boundary';\nconst body = `--${b}\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n${JSON.stringify(meta)}\\r\\n--${b}\\r\\nContent-Type: text/html; charset=UTF-8\\r\\n\\r\\n${html}\\r\\n--${b}--`;\n// Telegram: short cards only (under 4,096 characters); the PDF holds the full cards.\nconst tLine = (j, n) => { const c = j.card || {};\n  return [`${EMOJI[j.label] || '•'} ${num(j) ? '<b>#' + num(j) + '</b> ' : ''}<a href=\"https://github.com/${esc(j.repo)}\">${esc(j.name)}</a> <i>(${esc(j.label)})</i>`,\n    esc(short(c.one_line, 120)), '⭐ ' + esc(j.stats), c.my_take ? '💡 ' + esc(short(c.my_take, n)) : ''].filter(Boolean).join('\\n'); };\nconst build = (n) => [`<b>${esc(title)}</b>`, esc(windowText) + ` · ${r.checked_count} tools checked`,\n  '', '<b>Top 5: Corroborated and Official</b>', ...(r.top.length ? r.top.map(j => tLine(j, n) + '\\n') : ['None this week.', '']),\n  '<b>Top 5: Community</b>', ...(r.community.length ? r.community.map(j => tLine(j, n) + '\\n') : ['None this week.', '']),\n  (r.top.length + r.community.length) ? 'Send <code>dig</code> and a number for the full card with its sources, then ask me anything about that tool here.' : ''].join('\\n').trim();\nlet telegram_text = build(160);\nfor (const n of [110, 70, 0]) if (telegram_text.length > 3800) telegram_text = build(n);\nconst chats = s.recipient_chats || {};\nconst out = { title, folder_id: s.reports_folder_id, boundary: b, body, telegram_text, telegram_chat_id: chats[s.recipient] || '', snapshots: r.snapshots.map(x => ({ ...x, story_number: nums['gh:' + x.repo] || null })), in_short: `${r.top.length} corroborated or official and ${r.community.length} community tools this week.` };\nreturn [{ json: out }];\n"
+      }
+    },
+    {
+      "id": "tr-upload-report-as-google-doc-google-drive",
+      "name": "Upload Report As Google Doc (Google Drive)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "stopWorkflow",
+      "position": [
+        4020,
+        720
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "=multipart/related; boundary={{ $json.boundary }}",
+        "body": "={{ $json.body }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "tr-export-report-pdf-google-drive",
+      "name": "Export Report PDF (Google Drive)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "stopWorkflow",
+      "position": [
+        4240,
+        720
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.id }}/export",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "mimeType",
+              "value": "application/pdf"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "tr-save-pdf",
+      "name": "Save PDF",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "onError": "stopWorkflow",
+      "position": [
+        4460,
+        720
+      ],
+      "parameters": {
+        "operation": "upload",
+        "name": "={{ $('Build Report HTML').first().json.title }}.pdf",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive",
+          "cachedResultName": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Build Report HTML').first().json.folder_id }}",
+          "cachedResultName": "Claim Checks Reports"
+        },
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "tr-trash-temporary-doc-google-drive",
+      "name": "Trash Temporary Doc (Google Drive)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        4680,
+        720
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $('Upload Report As Google Doc (Google Drive)').first().json.id }}",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"trashed\": true}"
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "tr-add-pdf-link-to-archive",
+      "name": "Add PDF Link To Archive",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        4900,
+        720
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH u AS (UPDATE claim_checks.stories SET pdf_link = $1 WHERE run_id = $2 RETURNING 1) SELECT count(*)::int AS updated FROM u;",
+        "options": {
+          "queryReplacement": "={{ ['https://drive.google.com/file/d/' + $('Save PDF').first().json.id + '/view', $('Store Settings').first().json.run_id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "id": "tr-save-tool-snapshots-postgres",
+      "name": "Save Tool Snapshots",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        5120,
+        720
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- One snapshot per checked tool and day: the numbers the repeat rule and next week's report compare against.\nWITH x AS (\n  SELECT * FROM json_to_recordset($1::json) AS x(repo text, taken_on date, run_id text, stars integer, forks integer, open_issues integer,\n    stars_14d integer, stars_7d integer, forks_14d integer, label text, listed text, story_number integer, last_release timestamptz)\n), ins AS (\n  INSERT INTO claim_checks.tool_snapshots (repo, taken_on, run_id, stars, forks, open_issues, stars_14d, stars_7d, forks_14d, label, listed, story_number, last_release)\n  SELECT repo, taken_on, run_id, stars, forks, open_issues, stars_14d, stars_7d, forks_14d, label, listed, story_number, last_release FROM x\n  ON CONFLICT (repo, taken_on) DO UPDATE SET run_id = EXCLUDED.run_id, stars = EXCLUDED.stars, forks = EXCLUDED.forks, open_issues = EXCLUDED.open_issues,\n    stars_14d = EXCLUDED.stars_14d, stars_7d = EXCLUDED.stars_7d, forks_14d = EXCLUDED.forks_14d, label = EXCLUDED.label, listed = EXCLUDED.listed,\n    story_number = EXCLUDED.story_number, last_release = EXCLUDED.last_release\n  RETURNING 1\n)\nSELECT count(*)::int AS saved FROM ins;",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($('Build Report HTML').first().json.snapshots)] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "id": "tr-attach-pdf",
+      "name": "Attach PDF",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5340,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const file = $('Save PDF').first().json;\nconst exp = $('Export Report PDF (Google Drive)').first();\nconst link = 'https://drive.google.com/file/d/' + file.id + '/view';\nreturn [{ json: { pdf_link: link, title: $('Build Report HTML').first().json.title }, binary: exp.binary }];"
+      }
+    },
+    {
+      "id": "tr-deliver-note",
+      "name": "Deliver Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5800,
+        400
+      ],
+      "parameters": {
+        "content": "## Deliver\n\nThe PDF by email, the short cards to the Claim Checks bot chat (when the recipient has one), then ONE alert with everything the run survived (failed sources, tools not checked).",
+        "height": 740,
+        "width": 1180,
+        "color": 6
+      }
+    },
+    {
+      "id": "tr-email-report",
+      "name": "Email Report",
+      "webhookId": "44a38286-d1da-5fdc-b921-c9159582b486",
+      "disabled": false,
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "stopWorkflow",
+      "position": [
+        5560,
+        720
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('Store Settings').first().json.recipient }}",
+        "subject": "={{ $json.title }}",
+        "emailType": "html",
+        "message": "={{ '<p>Your Tool Radar report is attached.</p><p><b>In short:</b> ' + $('Build Report HTML').first().json.in_short + '</p><p><a href=\"' + $json.pdf_link + '\">Open the PDF in Google Drive</a></p>' }}",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "data"
+              }
+            ]
+          }
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "tr-chat-known",
+      "name": "Chat Known?",
+      "notesInFlow": true,
+      "notes": "no: skip Telegram",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5780,
+        720
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "6fea286e-0716-55a7-b150-82b2e7e987af",
+              "leftValue": "={{ $('Build Report HTML').first().json.telegram_chat_id }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "tr-send-summary-to-chat",
+      "name": "Send Summary To Chat",
+      "webhookId": "49c43e96-4ebb-55a7-8c83-8400ff464e90",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        6000,
+        600
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Build Report HTML').first().json.telegram_chat_id }}",
+        "text": "={{ $('Build Report HTML').first().json.telegram_text + '\\n\\n📄 <a href=\"' + $('Attach PDF').first().json.pdf_link + '\">Open the full report (PDF)</a> (also sent by email)' }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Claim Checks"
+        }
+      }
+    },
+    {
+      "id": "tr-list-run-problems",
+      "name": "List Run Problems",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6220,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: everything the run survived (failed sources, tools that could not be checked) for ONE alert.\nconst s = $('Store Settings').first().json;\nconst problems = [...($('Build Tool Finder Input').first().json.problems || [])];\nif (!$('Find Tools In Posts (via Ask Venice)').first().json.output) problems.push('The model found no tool list in the posts; only GitHub links and GitHub search were used.');\nconst r = $('Build Tool Report').first().json;\nr.not_checked.forEach(t => problems.push(`Tool not checked \"${String(t.name || t.repo).slice(0, 80)}\": ${String((t.problems || [])[0] || 'no result').slice(0, 160)}`));\n[...r.top, ...r.community].forEach(j => (j.problems || []).slice(0, 2).forEach(p => problems.push(`${j.name}: ${String(p).slice(0, 160)}`)));\nreturn [{ json: { run_id: s.run_id, keywords: ['AI tools'], problems } }];\n"
+      }
+    },
+    {
+      "id": "tr-send-problem-alert-via-report-run-proble",
+      "name": "Send Problem Alert (via Report Run Problems)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        6440,
+        720
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lghXfI9eF1NOXLko",
+          "cachedResultName": "Claim Checks | Report Run Problems"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "tr-build-repo-lookups",
+      "name": "Build Repo Lookups",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        980
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: each tool the model named without a GitHub link gets one GitHub search by its name (at most 20); with none, one empty search goes on so the run continues.\nlet found = [];\ntry { found = ($('Find Tools In Posts (via Ask Venice)').first().json.output || {}).tools || []; } catch (e) { found = []; }\nconst q = found.filter(t => !t.repo && t.name).slice(0, 20)\n  .map(t => ({ json: { name: t.name, q: String(t.name).replace(/[^A-Za-z0-9 ._-]/g, ' ').replace(/\\s+/g, ' ').trim() + ' in:name' } }));\nreturn q.length ? q : [{ json: { name: '', q: '' } }];\n"
+      }
+    },
+    {
+      "id": "tr-search-repo-by-name-github",
+      "name": "Search Repo By Name (GitHub)",
+      "notesInFlow": true,
+      "notes": "10 per 25 s: GitHub search allows 30 a minute",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "position": [
+        2040,
+        980
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.github.com/search/repositories",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.q }}"
+            },
+            {
+              "name": "sort",
+              "value": "stars"
+            },
+            {
+              "name": "order",
+              "value": "desc"
+            },
+            {
+              "name": "per_page",
+              "value": "5"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 10,
+              "batchInterval": 25000
+            }
+          }
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "GitHub Readonly Public Repos"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every Monday At 7": {
+      "main": [
+        [
+          {
+            "node": "Store Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Settings": {
+      "main": [
+        [
+          {
+            "node": "Build Source Calls",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Source Calls": {
+      "main": [
+        [
+          {
+            "node": "Collect From Sources (via Collect Findings)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect From Sources (via Collect Findings)": {
+      "main": [
+        [
+          {
+            "node": "Read Kept Findings (Airtable Findings)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Kept Findings (Airtable Findings)": {
+      "main": [
+        [
+          {
+            "node": "Build Repo Searches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Repo Searches": {
+      "main": [
+        [
+          {
+            "node": "Search New AI Repos (GitHub)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search New AI Repos (GitHub)": {
+      "main": [
+        [
+          {
+            "node": "Build Tool Finder Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Tool Finder Input": {
+      "main": [
+        [
+          {
+            "node": "Find Tools In Posts (via Ask Venice)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Tool List": {
+      "main": [
+        [
+          {
+            "node": "Read Each Repo (GitHub)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Each Repo (GitHub)": {
+      "main": [
+        [
+          {
+            "node": "Read Recent Snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Recent Snapshots": {
+      "main": [
+        [
+          {
+            "node": "Pick Tools To Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Tools To Check": {
+      "main": [
+        [
+          {
+            "node": "Any Tools To Check?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Tools To Check?": {
+      "main": [
+        [
+          {
+            "node": "Check Each Tool (via Check Tool)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Tool Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Each Tool (via Check Tool)": {
+      "main": [
+        [
+          {
+            "node": "Build Tool Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Tool Report": {
+      "main": [
+        [
+          {
+            "node": "Save Or Update Stories In Archive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Or Update Stories In Archive": {
+      "main": [
+        [
+          {
+            "node": "Build Report HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Report HTML": {
+      "main": [
+        [
+          {
+            "node": "Upload Report As Google Doc (Google Drive)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Report As Google Doc (Google Drive)": {
+      "main": [
+        [
+          {
+            "node": "Export Report PDF (Google Drive)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export Report PDF (Google Drive)": {
+      "main": [
+        [
+          {
+            "node": "Save PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save PDF": {
+      "main": [
+        [
+          {
+            "node": "Trash Temporary Doc (Google Drive)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trash Temporary Doc (Google Drive)": {
+      "main": [
+        [
+          {
+            "node": "Add PDF Link To Archive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add PDF Link To Archive": {
+      "main": [
+        [
+          {
+            "node": "Save Tool Snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Tool Snapshots": {
+      "main": [
+        [
+          {
+            "node": "Attach PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach PDF": {
+      "main": [
+        [
+          {
+            "node": "Email Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Report": {
+      "main": [
+        [
+          {
+            "node": "Chat Known?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Known?": {
+      "main": [
+        [
+          {
+            "node": "Send Summary To Chat",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "List Run Problems",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Summary To Chat": {
+      "main": [
+        [
+          {
+            "node": "List Run Problems",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Run Problems": {
+      "main": [
+        [
+          {
+            "node": "Send Problem Alert (via Report Run Problems)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Tools In Posts (via Ask Venice)": {
+      "main": [
+        [
+          {
+            "node": "Build Repo Lookups",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Repo Lookups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Repo Lookups": {
+      "main": [
+        [
+          {
+            "node": "Search Repo By Name (GitHub)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Repo By Name (GitHub)": {
+      "main": [
+        [
+          {
+            "node": "Build Tool List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "errorWorkflow": "YOUR_ERROR_WORKFLOW_ID",
+    "timezone": "Europe/Rome",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": ""
+  },
+  "active": false
+}

@@ -310,6 +310,21 @@ One PDF per run, saved in a Google Drive folder:
 
 ---
 
+## Tool Radar (weekly AI tools)
+
+A second weekly report, built from the same parts. Every Monday at 07:00, **Tool Radar** reports the AI tools people used and discussed most in the last 14 days: Claude skills and plugins, MCP servers, agents, apps and dev tools, guides and learning repositories. Being new does not count; stars gained and discussion do.
+
+1. **Posts.** 15 Collect Findings calls (5 angles × Reddit, Hacker News, X) over 14 days, plus a GitHub search of new AI repositories (last 60 days).
+2. **Tools.** The model lists the tools the posts name. A tool named without a link gets a GitHub search by name and is kept only on an exact name match, never guessed. One entry per repository.
+3. **Pick.** Each repository is read once. A tool from the last 3 reports comes back only when it gained more stars since then than in its 7 days before. The best 12 by posts and stars are checked.
+4. **Check Tool** (one call per tool): GitHub numbers (stars gained per day from GitHub's star history, forks, releases, top issues, README, contributors), up to 2 Reddit and 2 Hacker News threads, Google articles of the last month (directories, listings and auto-generated repository pages never count), the card, and the label and score by fixed rules.
+5. **Two lists of 5:** ✅✅ **Corroborated** (an independent article inside the 14 days) or ✅ **Official** (the owner is an organisation with its own company site), and 👥 **Community** (only the repository and social posts talk about it). Unverified (missing, archived, no README, signs of bought stars), Disputed and Not AI tools are left out. Inside each PDF card every statement is marked: confirmed, stated by the tool only, reported by users, not confirmed, contradicted.
+6. **Output.** A detailed PDF by email and short cards in Telegram. Listed tools are saved in the story archive with a number, so `dig <number>` and questions work like for any story. Every checked tool gets a row in `claim_checks.tool_snapshots`.
+
+Score: stars gained in 14 days, discussion (upvotes, comments, X posts), independent articles and forks gained, each on a log scale. The label never comes from the model.
+
+---
+
 ## Where the data lives
 
 ```mermaid
@@ -426,6 +441,7 @@ docker exec n8n-postgres pg_dump -U "$(docker exec n8n-postgres printenv POSTGRE
 | Header Auth `Authorization: Bearer …` (Bright Data) | reading blocked pages (Web Unlocker zone) |
 | Google Drive OAuth2 | the PDF report |
 | Gmail OAuth2 | the weekly email |
+| GitHub API (a read-only token for public repositories) | Tool Radar and Check Tool |
 
 Hacker News needs no key.
 
@@ -465,6 +481,8 @@ Import the sixteen JSON files. Every node that calls another workflow is named `
 | posts kept per angle | Collect Findings · Store Settings | Reddit 5, Hacker News 4, X 5 (from a pool of 12 per source) |
 | engagement minimums | Collect Findings · Store Settings | Reddit score 20 and 5 comments (daily), X 50 likes and 2 reposts (daily); doubled for weekly runs |
 | pages read per claim | Verify Story · Store Settings `max_candidates` | 8 |
+| tools checked, list size | Tool Radar · Store Settings `max_checks`, `list_size` | 12, 5 |
+| sites that never count as articles | Check Tool · Store Settings `directory_domains` | deepwiki, alternatives sites, MCP and skill directories and others |
 
 ---
 
@@ -474,6 +492,7 @@ Import the sixteen JSON files. Every node that calls another workflow is named `
 - **A run is a snapshot.** News that breaks after the 07:00 run is found by the next run, or by `search` in the bot.
 - **Some pages cannot be read or dated**: Facebook and Instagram posts, and a few publishers that block even the unlocker. They are listed, never counted.
 - **One question per run.** If several topics of one run are questions, only the first gets an answer from the web; the others are searched as topics.
+- **Tool Radar sees GitHub tools only.** A tool without a public repository is not checked.
 - **Labels describe the sources, not the truth.** "Corroborated" means independent trustworthy sources back the claim at the time of the run.
 
 ---
@@ -495,6 +514,8 @@ Import the sixteen JSON files. Every node that calls another workflow is named `
 | `service-answer-question.json` | Answer Question: the answer to a question topic, from the web |
 | `service-read-web-pages.json` | Read Web Pages: page text and dates, Bright Data for blocked pages |
 | `wf-clean-old-records.json` | Clean Old Records: daily Airtable cleanup (schedule or by hand) |
+| `wf-tool-radar-weekly-run.json` | Tool Radar · Weekly Run: the Monday AI tools report |
+| `service-check-tool.json` | Check Tool: GitHub numbers, threads, articles, card, label and score for one tool |
 | `database/claim-checks-database.sql` | the Postgres tables of the story archive and the read-only login |
 | `images/` | screenshots |
 
