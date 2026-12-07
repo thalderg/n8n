@@ -46,7 +46,7 @@ CREATE TABLE claim_checks.stories (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     search tsvector GENERATED ALWAYS AS (to_tsvector('english'::regconfig, ((((((((((COALESCE(title, ''::text) || ' '::text) || COALESCE(claim, ''::text)) || ' '::text) || COALESCE(gist, ''::text)) || ' '::text) || COALESCE(keywords, ''::text)) || ' '::text) || COALESCE(search_terms, ''::text)) || ' '::text) || COALESCE((explainer)::text, ''::text)))) STORED,
     posts jsonb DEFAULT '[]'::jsonb NOT NULL,
-    CONSTRAINT stories_label_check CHECK ((label = ANY (ARRAY['Corroborated'::text, 'Single source'::text, 'Disputed'::text, 'Unverified'::text, 'Opinion'::text]))),
+    CONSTRAINT stories_label_check CHECK ((label = ANY (ARRAY['Corroborated'::text, 'Official'::text, 'Single source'::text, 'Disputed'::text, 'Unverified'::text, 'Opinion'::text]))),
     CONSTRAINT stories_mode_check CHECK ((mode = ANY (ARRAY['today'::text, '7days'::text])))
 );
 

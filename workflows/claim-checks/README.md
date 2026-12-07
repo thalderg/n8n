@@ -21,7 +21,7 @@ Built with n8n: 13 workflows, one Airtable base, one Postgres database and one T
 3. **Collect:** Reddit, Hacker News and X are searched for the posts of the last 24 hours (or 7 days); Google Trends adds what people are searching for right now. Only posts with real engagement pass.
 4. **Group:** posts about the same thing become one claim. On scheduled runs, a claim that is the same story as one reported in the last 30 days (even told another way) is skipped as "already reported", unless the posts bring a real new development: a new fact from the source, a changed outcome, new numbers, a newly named party or a correction.
 5. **Check:** each claim is searched on Google and Venice web search; every page found is read, dated and judged (supports, contradicts or only mentions the claim; official, reliable or other).
-6. **Label:** fixed rules, not the model, turn those judgements into one of five labels.
+6. **Label:** fixed rules, not the model, turn those judgements into one of six labels.
 7. **Deliver:** for a question, the answer from the web comes first; then a PDF briefing in Google Drive, a summary in Telegram, an email for weekly runs, and every story saved to a searchable archive with a permanent number.
 8. **Ask:** `dig 214` shows a story in full, `update 214` looks for news on it, and any question opens a conversation with a research assistant that knows the story.
 
@@ -190,13 +190,14 @@ The model only judges each page: does it **support**, **contradict** or **only m
 
 | Label | Rule |
 |---|---|
-| **Corroborated** | 2+ independent domains support it, at least one official or reliable, nothing trustworthy contradicts it |
-| **Single source** | exactly one supporting domain, official or reliable: the usual label for fresh news |
+| **Corroborated** ✅✅ | 2+ sources support it, at least one official or reliable, plus independent confirmation (one reliable outlet, or two other separate sites); nothing trustworthy contradicts it |
+| **Official** ✅ | only official sources say it so far (the subject's own site, its own account, its press release, the paper or the regulator): the usual label on the day of a release, a deal or a decision |
+| **Single source** | exactly one supporting source, a reliable outlet |
 | **Disputed** | an official or reliable source contradicts it |
 | **Unverified** | a checkable claim with no trustworthy support |
-| **Opinion** | a view, not a checkable fact |
+| **Opinion** | a view, not a checkable fact; picks, rankings, price targets, predictions and buy or hold advice from posters are views |
 
-Links on the platforms where the story was found (Reddit, Hacker News, X), Facebook and Instagram posts, and copies of the original post never count as evidence.
+Pages are counted as **sources**, not pages: pages on one site, or pages with the same article text (copies of one press release), count once. Links on the platforms where the story was found (Reddit, Hacker News, X), Facebook and Instagram posts, and copies of the original post never count as evidence, except a post on the subject's own account, which is official. An old event comes back as an update only with a new fact (something the subject shipped, launched, signed or decided), never for an advert or a recap of its past work.
 
 ```mermaid
 flowchart TD
@@ -299,7 +300,7 @@ Only the chat ids listed in WF2's settings can use the bot; any other chat is ig
 
 One PDF per run, saved in a Google Drive folder:
 
-- a short front page that explains the five labels and lists the topics, the window and the search terms used (Google Trends terms included);
+- a short front page that explains the labels and lists the topics, the window and the search terms used (Google Trends terms included);
 - for a question, the **Answer** first: a direct answer, then each item (a project, a team, a reason) with its status (confirmed, claimed by its team, unverified) and its dated links, and what could not be found;
 - the **briefing**, by topic, with the label next to each statement, and "the other side" for each topic;
 - one entry per story: its number, label, where it came from (the original posts first, with author and date), what happened, what is confirmed and what is not, why it matters, the open question, and every source with its date;
@@ -373,7 +374,7 @@ Create a base with four tables. Field names exactly as written (snake_case); sel
 | **Keywords** | keyword (text), active (checkbox), mode (single select: today, 7days), recipient (email), plan (long text), plan_updated (date with time) |
 | **Runs** | run_id (text), started_at (date-time), status (single select: started, collecting, merging, verifying, delivered, failed), keywords (long text), mode (single select: today, 7days), recipient (email), pdf_link (url), last_opened_at (date-time), briefing (long text) |
 | **Findings** | title (text), run_id (text), angle (text), source (single select: reddit, hacker_news, x), url (url), linked_url (url), published_at (date-time), summary (long text), kept (checkbox), drop_reason (text), cluster_id (text) |
-| **Clusters** | title (text), run_id (text), cluster_id (text), sources (multiple select: reddit, hacker_news, x), independent_domains (number), label (single select: Corroborated, Single source, Disputed, Unverified, Opinion), official_links (long text), supporting_links (long text), evidence (long text), reason (long text), gist (long text), explainer (long text), story_number (number, 0 decimals) |
+| **Clusters** | title (text), run_id (text), cluster_id (text), sources (multiple select: reddit, hacker_news, x), independent_domains (number), label (single select: Corroborated, Official, Single source, Disputed, Unverified, Opinion), official_links (long text), supporting_links (long text), evidence (long text), reason (long text), gist (long text), explainer (long text), story_number (number, 0 decimals) |
 
 ### 2. Postgres: the story archive
 

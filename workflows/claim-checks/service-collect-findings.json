@@ -329,6 +329,9 @@
       "name": "Search Google Trends (SerpApi)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
       "onError": "continueRegularOutput",
       "position": [
         1100,
@@ -457,6 +460,9 @@
       "name": "Search Reddit (ScrapeCreators)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
       "onError": "continueRegularOutput",
       "position": [
         1100,
@@ -516,7 +522,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const s = $('Store Settings').first().json;\n// The pool goes to the filter; the cap per angle is applied after repeats and trash are removed (Apply Filter Decisions).\nconst max = s.pool_size;\nconst seen = new Map();\nfor (const it of $input.all()) {\n  for (const p of (it.json.posts || [])) {\n    if (!p || !p.id || seen.has(p.id)) continue;\n    seen.set(p.id, p);\n  }\n}\nconst isReddit = (u) => { const m = String(u || '').match(/^https?:\\/\\/([^\\/?#:]+)/i); return !m || /(^|\\.)(reddit\\.com|redd\\.it)$/i.test(m[1]); };\nconst ranked = [...seen.values()]\n  .filter(p => (p.score || 0) >= s.reddit_min_score && (p.num_comments || 0) >= s.reddit_min_comments)\n  .sort((a, b) => ((b.score || 0) + (b.num_comments || 0)) - ((a.score || 0) + (a.num_comments || 0)))\n  .slice(0, max);\nreturn ranked.map(p => ({ json: {\n  source: 'reddit',\n  source_id: 'reddit:' + p.id,\n  title: String(p.title || '').slice(0, 300),\n  url: p.permalink ? 'https://www.reddit.com' + p.permalink : (p.url && /reddit\\.com\\/r\\/[^\\/]+\\/comments\\//i.test(p.url) ? p.url : 'https://www.reddit.com/comments/' + p.id),\n  linked_url: p.url && /^https?:/i.test(p.url) && !isReddit(p.url) ? p.url : '',\n  published_at: p.created_at_iso || (p.created_utc ? new Date(p.created_utc * 1000).toISOString() : null),\n  text: String(p.selftext || '').replace(/\\s+/g, ' ').slice(0, 600),\n  engagement: (p.score || 0) + (p.num_comments || 0),\n} }));"
+        "jsCode": "const s = $('Store Settings').first().json;\n// The pool goes to the filter; the cap per angle is applied after repeats and trash are removed (Apply Filter Decisions).\nconst max = s.pool_size;\n// 7 Dec 2026: Reddit and HN search ignore quotes, so a post must name the topic's subject (an item of the wide angle's first word group) as a whole word or phrase.\nconst subj = [].concat(s.subject_words || []).map(w => String(w).toLowerCase().trim()).filter(Boolean);\nconst escRe = (w) => w.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nconst subjRe = subj.length ? new RegExp('(^|[^a-z0-9$])(' + subj.map(escRe).join('|') + ')(?![a-z0-9])', 'i') : null;\nconst aboutSubject = (t) => !subjRe || subjRe.test(String(t || ''));\nconst seen = new Map();\nfor (const it of $input.all()) {\n  for (const p of (it.json.posts || [])) {\n    if (!p || !p.id || seen.has(p.id)) continue;\n    seen.set(p.id, p);\n  }\n}\nconst isReddit = (u) => { const m = String(u || '').match(/^https?:\\/\\/([^\\/?#:]+)/i); return !m || /(^|\\.)(reddit\\.com|redd\\.it)$/i.test(m[1]); };\nconst ranked = [...seen.values()]\n  .filter(p => aboutSubject(p.title + ' ' + (p.selftext || '') + ' ' + (p.url || '')) && (p.score || 0) >= s.reddit_min_score && (p.num_comments || 0) >= s.reddit_min_comments)\n  .sort((a, b) => ((b.score || 0) + (b.num_comments || 0)) - ((a.score || 0) + (a.num_comments || 0)))\n  .slice(0, max);\nreturn ranked.map(p => ({ json: {\n  source: 'reddit',\n  source_id: 'reddit:' + p.id,\n  title: String(p.title || '').slice(0, 300),\n  url: p.permalink ? 'https://www.reddit.com' + p.permalink : (p.url && /reddit\\.com\\/r\\/[^\\/]+\\/comments\\//i.test(p.url) ? p.url : 'https://www.reddit.com/comments/' + p.id),\n  linked_url: p.url && /^https?:/i.test(p.url) && !isReddit(p.url) ? p.url : '',\n  published_at: p.created_at_iso || (p.created_utc ? new Date(p.created_utc * 1000).toISOString() : null),\n  text: String(p.selftext || '').replace(/\\s+/g, ' ').slice(0, 600),\n  engagement: (p.score || 0) + (p.num_comments || 0),\n} }));"
       }
     },
     {
@@ -541,6 +547,9 @@
       "name": "Search Hacker News (HN Algolia)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
       "onError": "continueRegularOutput",
       "position": [
         1100,
@@ -592,7 +601,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// The pool goes to the filter; the cap per angle is applied after repeats and trash are removed (Apply Filter Decisions).\nconst max = $('Store Settings').first().json.pool_size;\nconst seen = new Map();\nfor (const it of $input.all()) {\n  for (const h of (it.json.hits || [])) {\n    if (!h || !h.objectID || seen.has(h.objectID)) continue;\n    seen.set(h.objectID, h);\n  }\n}\nconst ranked = [...seen.values()].sort((a, b) => (b.points || 0) - (a.points || 0)).slice(0, max);\nreturn ranked.map(h => ({ json: {\n  source: 'hacker_news',\n  source_id: 'hn:' + h.objectID,\n  title: String(h.title || '').slice(0, 300),\n  url: 'https://news.ycombinator.com/item?id=' + h.objectID,\n  linked_url: h.url || '',\n  published_at: h.created_at || null,\n  text: String(h.story_text || '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').slice(0, 600),\n  engagement: (h.points || 0) + (h.num_comments || 0),\n} }));"
+        "jsCode": "// The pool goes to the filter; the cap per angle is applied after repeats and trash are removed (Apply Filter Decisions).\nconst s = $('Store Settings').first().json;\nconst max = s.pool_size;\n// 7 Dec 2026: Reddit and HN search ignore quotes, so a post must name the topic's subject (an item of the wide angle's first word group) as a whole word or phrase.\nconst subj = [].concat(s.subject_words || []).map(w => String(w).toLowerCase().trim()).filter(Boolean);\nconst escRe = (w) => w.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nconst subjRe = subj.length ? new RegExp('(^|[^a-z0-9$])(' + subj.map(escRe).join('|') + ')(?![a-z0-9])', 'i') : null;\nconst aboutSubject = (t) => !subjRe || subjRe.test(String(t || ''));\nconst seen = new Map();\nfor (const it of $input.all()) {\n  for (const h of (it.json.hits || [])) {\n    if (!h || !h.objectID || seen.has(h.objectID)) continue;\n    seen.set(h.objectID, h);\n  }\n}\nconst ranked = [...seen.values()].filter(h => aboutSubject(h.title + ' ' + (h.story_text || '') + ' ' + (h.url || ''))).sort((a, b) => (b.points || 0) - (a.points || 0)).slice(0, max);\nreturn ranked.map(h => ({ json: {\n  source: 'hacker_news',\n  source_id: 'hn:' + h.objectID,\n  title: String(h.title || '').slice(0, 300),\n  url: 'https://news.ycombinator.com/item?id=' + h.objectID,\n  linked_url: h.url || '',\n  published_at: h.created_at || null,\n  text: String(h.story_text || '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').slice(0, 600),\n  engagement: (h.points || 0) + (h.num_comments || 0),\n} }));"
       }
     },
     {
@@ -804,6 +813,9 @@
       "name": "Search X (twitterapi.io)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
       "onError": "continueRegularOutput",
       "position": [
         1100,
