@@ -287,6 +287,7 @@ Commands work with or without a symbol in front: `search`, `/search` and `#searc
 | `update <number>` | looks for reliable news published since the story or its last update, and saves what it finds |
 | `reports` | the reports of the last 14 days; a number alone opens one |
 | `provide`, `provide-all` | the summary or the full version of a report |
+| `tools` | runs Tool Radar now; the cards come to this chat, the PDF by email |
 | `save`, `close`, `forget` | keep or drop the current conversation |
 | anything else | a question in the current conversation |
 
@@ -312,13 +313,13 @@ One PDF per run, saved in a Google Drive folder:
 
 ## Tool Radar (weekly AI tools)
 
-A second weekly report, built from the same parts. Every Monday at 07:00, **Tool Radar** reports the AI tools people used and discussed most in the last 14 days: Claude skills and plugins, MCP servers, agents, apps and dev tools, guides and learning repositories. Being new does not count; stars gained and discussion do.
+A second weekly report, built from the same parts. Every Monday at 07:00, or when you send `tools` to the bot, **Tool Radar** reports the AI tools people used and discussed most in the last 14 days: Claude skills and plugins, MCP servers, agents, apps and dev tools, guides and learning repositories. Being new does not count; stars gained and discussion do.
 
 1. **Posts.** 15 Collect Findings calls (5 angles × Reddit, Hacker News, X) over 14 days, plus a GitHub search of new AI repositories (last 60 days).
 2. **Tools.** The model lists the tools the posts name. A tool named without a link gets a GitHub search by name and is kept only on an exact name match, never guessed. One entry per repository.
 3. **Pick.** Each repository is read once. A tool from the last 3 reports comes back only when it gained more stars since then than in its 7 days before. The best 12 by posts and stars are checked.
 4. **Check Tool** (one call per tool): GitHub numbers (stars gained per day from GitHub's star history, forks, releases, top issues, README, contributors), up to 2 Reddit and 2 Hacker News threads, Google articles of the last month (directories, listings and auto-generated repository pages never count), the card, and the label and score by fixed rules.
-5. **Two lists of 5:** ✅✅ **Corroborated** (an independent article inside the 14 days) or ✅ **Official** (the owner is an organisation with its own company site), and 👥 **Community** (only the repository and social posts talk about it). Unverified (missing, archived, no README, signs of bought stars), Disputed and Not AI tools are left out. Inside each PDF card every statement is marked: confirmed, stated by the tool only, reported by users, not confirmed, contradicted.
+5. **Two lists of 5:** ✅ **Official** (the owner is an organisation with its own company site, even when articles cover it) or ✅✅ **Corroborated** (not a company repository, and an independent article inside the 14 days), Official shown first, and 👥 **Community** (only the repository and social posts talk about it). Unverified (missing, archived, no README, signs of bought stars), Disputed and Not AI tools are left out. Each repository sits in one list only. Inside each PDF card every statement is marked: confirmed, stated by the tool only, reported by users, not confirmed, contradicted.
 6. **Output.** A detailed PDF by email and short cards in Telegram. Listed tools are saved in the story archive with a number, so `dig <number>` and questions work like for any story. Every checked tool gets a row in `claim_checks.tool_snapshots`.
 
 Score: stars gained in 14 days, discussion (upvotes, comments, X posts), independent articles and forks gained, each on a log scale. The label never comes from the model.
