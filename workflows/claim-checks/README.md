@@ -313,16 +313,16 @@ One PDF per run, saved in a Google Drive folder:
 
 ## Tool Radar (weekly AI tools)
 
-A second weekly report, built from the same parts. Every Monday at 07:00, or when you send `tools` to the bot, **Tool Radar** reports the AI tools people used and discussed most in the last 14 days: Claude skills and plugins, MCP servers, agents, apps and dev tools, guides and learning repositories. Being new does not count; stars gained and discussion do.
+A second weekly report, built from the same parts. Every Monday at 07:00, or when you send `tools` to the bot, **Tool Radar** reports the AI tools growing fastest on GitHub (most stars gained) in the last 14 days: Claude skills and plugins, MCP servers, agents, apps and dev tools, guides and learning repositories. Being new does not count; stars gained do.
 
-1. **Posts.** 15 Collect Findings calls (5 angles × Reddit, Hacker News, X) over 14 days, plus a GitHub search of new AI repositories (last 60 days).
+1. **Posts.** 15 Collect Findings calls (5 angles × Reddit, Hacker News, X) over 14 days, plus a GitHub search of new AI repositories (last 60 days) and one read of GitHub Trending (this week; there is no API, the HTML node reads the page).
 2. **Tools.** The model lists the tools the posts name. A tool named without a link gets a GitHub search by name and is kept only on an exact name match, never guessed. One entry per repository.
-3. **Pick.** Each repository is read once. A tool from the last 3 reports comes back only when it gained more stars since then than in its 7 days before. The best 12 by posts and stars are checked.
+3. **Pick.** Each repository is read once, with its star history (free GitHub API), so the run knows every candidate's 14-day growth before it spends anything on checks. A tool from last week's report comes back only when it gained more stars since then than in its 7 days before: the run is weekly on a 14-day window, so without this one star spike would count twice. The 14 with the most stars gained are checked, plus up to 4 repositories created in the last 7 days with at least 200 stars (most stars gained first).
 4. **Check Tool** (one call per tool): GitHub numbers (stars gained per day from GitHub's star history, forks, releases, top issues, README, contributors), up to 2 Reddit and 2 Hacker News threads, Google articles of the last month (directories, listings and auto-generated repository pages never count), the card, and the label and score by fixed rules.
-5. **Two lists of 5:** ✅ **Official** (the owner is an organisation with its own company site, even when articles cover it) or ✅✅ **Corroborated** (not a company repository, and an independent article inside the 14 days), Official shown first, and 👥 **Community** (only the repository and social posts talk about it). Unverified (missing, archived, no README, signs of bought stars), Disputed and Not AI tools are left out. Each repository sits in one list only. Inside each PDF card every statement is marked: confirmed, stated by the tool only, reported by users, not confirmed, contradicted.
+5. **Two lists.** 🔥 **Top 10 growing**: Official and Community tools of any age, most stars gained in the last 14 days, each tool labelled ✅ **Official** (an organisation whose domain GitHub shows as verified, or whose repository homepage is on its own site; npm, PyPI and GitHub Pages never count) or 👥 **Community** (everyone else). 🚀 **Top 5 born this week**: tools created in the last 7 days with at least 200 stars, most stars gained in the last 7 days first; a tool already in the top 10 gets a short "also in" entry, not a second card. Every card shows the repository's age (🗓 Created N days ago): an old repository that still grows fast is news too. Independent articles show on the card as a 📰 **Covered by** line. Unverified (missing, archived, no README, signs of bought stars), Disputed and Not AI tools are left out. Inside each PDF card every statement is marked: confirmed, stated by the tool only, reported by users, not confirmed, contradicted.
 6. **Output.** A detailed PDF by email and short cards in Telegram. Listed tools are saved in the story archive with a number, so `dig <number>` and questions work like for any story. Every checked tool gets a row in `claim_checks.tool_snapshots`.
 
-Score: stars gained in 14 days, discussion (upvotes, comments, X posts), independent articles and forks gained, each on a log scale. The label never comes from the model.
+Rank: stars gained in 14 days. A score (stars gained, discussion, articles, forks, each on a log scale) only breaks ties. The label never comes from the model.
 
 ---
 
@@ -482,7 +482,8 @@ Import the sixteen JSON files. Every node that calls another workflow is named `
 | posts kept per angle | Collect Findings · Store Settings | Reddit 5, Hacker News 4, X 5 (from a pool of 12 per source) |
 | engagement minimums | Collect Findings · Store Settings | Reddit score 20 and 5 comments (daily), X 50 likes and 2 reposts (daily); doubled for weekly runs |
 | pages read per claim | Verify Story · Store Settings `max_candidates` | 8 |
-| tools checked, list size | Tool Radar · Store Settings `max_checks`, `list_size` | 12, 5 |
+| tools checked, top list, rising list | Tool Radar · Store Settings `max_checks`, `top_size`, `list_size` | 14, 10, 5 |
+| Born this week: age, extra checks (minimum stars: `min_new_repo_stars`, 200) | Tool Radar · Store Settings `rising_days`, `rising_checks` | 7, 4 |
 | sites that never count as articles | Check Tool · Store Settings `directory_domains` | deepwiki, alternatives sites, MCP and skill directories and others |
 
 ---
@@ -497,6 +498,23 @@ Import the sixteen JSON files. Every node that calls another workflow is named `
 - **Labels describe the sources, not the truth.** "Corroborated" means independent trustworthy sources back the claim at the time of the run.
 
 ---
+
+## What is public, what is private
+
+The JSON files and the database file in this folder are the version of **8 December 2026**. They stay public under the MIT licence below, and they run as described in [Setup](#setup).
+
+Changes made after that date are described in this README, but their workflow files are **private**. They are available on request (send me a message). Today that covers:
+
+| Change (9 December 2026) | In the public files? |
+|---|---|
+| Tool Radar picks the 14 fastest-growing tools by reading every candidate's star history first | No: the public version picks by posts and total stars |
+| 🔥 Top 10 growing: Official and Community in one list, any age | No: the public version has one list for Official or Corroborated and one for Community |
+| 🚀 Top 5 born this week: repositories created in the last 7 days | No |
+| 🗓 The age of the repository on every card | No |
+| Stricter Official rule (a verified domain, or a homepage on the organisation's own site) and the 📰 Covered by line instead of the Corroborated label for tools | No |
+| Directories and Google links never count as articles about a tool | No |
+
+Everything else in this README (the daily research desk, the story archive, the bot, the story chat) is in the public files.
 
 ## Files
 
@@ -517,9 +535,9 @@ Import the sixteen JSON files. Every node that calls another workflow is named `
 | `wf-clean-old-records.json` | Clean Old Records: daily Airtable cleanup (schedule or by hand) |
 | `wf-tool-radar-weekly-run.json` | Tool Radar · Weekly Run: the Monday AI tools report |
 | `service-check-tool.json` | Check Tool: GitHub numbers, threads, articles, card, label and score for one tool |
-| `database/claim-checks-database.sql` | the Postgres tables of the story archive and the read-only login |
+| `database/claim-checks-database.sql` | the Postgres tables of the story archive and the read-only login (8 December 2026 version) |
 | `images/` | screenshots |
 
 ## License
 
-[MIT](LICENSE). You may use, change and share these workflows, also for paid work. They come as is, with no warranty.
+[MIT](LICENSE), for the public files in this folder (the 8 December 2026 version). You may use, change and share these workflows, also for paid work. The later private versions are not covered by this licence. They come as is, with no warranty.
