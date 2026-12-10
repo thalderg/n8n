@@ -315,7 +315,7 @@ One PDF per run, saved in a Google Drive folder:
 
 A second weekly report, built from the same parts. Every Monday at 07:00, or when you send `tools` to the bot, **Tool Radar** reports the AI tools growing fastest on GitHub (most stars gained) in the last 14 days: Claude skills and plugins, MCP servers, agents, apps and dev tools, guides and learning repositories. Being new does not count; stars gained do.
 
-1. **Posts.** 15 Collect Findings calls (5 angles × Reddit, Hacker News, X) over 14 days, plus a GitHub search of new AI repositories (last 60 days) and one read of GitHub Trending (this week; there is no API, the HTML node reads the page).
+1. **Posts.** 15 Collect Findings calls (5 angles × Reddit, Hacker News, X) over 14 days, plus candidates from GitHub: two searches without a topic filter (repositories created in the last 60 days, top 100 by stars, and in the last 7 days, top 200; only those with AI words in name, description or topics) and GitHub Trending this week, any age (the main page and 6 language pages; there is no API, the HTML node reads the pages). GitHub search cannot sort by stars gained, so it finds young fast repositories (their total stars are their recent growth); Trending, GitHub's own ranking by stars gained this week, brings older fast growers. None of the sources ranks anything: the star history of every candidate decides (step 3).
 2. **Tools.** The model lists the tools the posts name. A tool named without a link gets a GitHub search by name and is kept only on an exact name match, never guessed. One entry per repository.
 3. **Pick.** Each repository is read once, with its star history (free GitHub API), so the run knows every candidate's 14-day growth before it spends anything on checks. A tool from last week's report comes back only when it gained more stars since then than in its 7 days before: the run is weekly on a 14-day window, so without this one star spike would count twice. The 14 with the most stars gained are checked, plus up to 4 repositories created in the last 7 days with at least 200 stars (most stars gained first).
 4. **Check Tool** (one call per tool): GitHub numbers (stars gained per day from GitHub's star history, forks, releases, top issues, README, contributors), up to 2 Reddit and 2 Hacker News threads, Google articles of the last month (directories, listings and auto-generated repository pages never count), the card, and the label and score by fixed rules.
@@ -484,6 +484,7 @@ Import the sixteen JSON files. Every node that calls another workflow is named `
 | pages read per claim | Verify Story · Store Settings `max_candidates` | 8 |
 | tools checked, top list, rising list | Tool Radar · Store Settings `max_checks`, `top_size`, `list_size` | 14, 10, 5 |
 | Born this week: age, extra checks (minimum stars: `min_new_repo_stars`, 200) | Tool Radar · Store Settings `rising_days`, `rising_checks` | 7, 4 |
+| Candidates: search age, candidates, Trending languages | Tool Radar · Store Settings `new_repo_days`, `max_candidates`, `trending_languages` | 60, 120, python typescript rust go javascript jupyter-notebook |
 | sites that never count as articles | Check Tool · Store Settings `directory_domains` | deepwiki, alternatives sites, MCP and skill directories and others |
 
 ---
@@ -513,6 +514,7 @@ Changes made after that date are described in this README, but their workflow fi
 | 🗓 The age of the repository on every card | No |
 | Stricter Official rule (a verified domain, or a homepage on the organisation's own site) and the 📰 Covered by line instead of the Corroborated label for tools | No |
 | Directories and Google links never count as articles about a tool | No |
+| Candidate search without topics (60 and 7 days, AI words only) and 6 more GitHub Trending pages (10 December 2026) | No: the public version searches 5 topics and reads one Trending page |
 
 Everything else in this README (the daily research desk, the story archive, the bot, the story chat) is in the public files.
 
