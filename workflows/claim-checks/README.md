@@ -326,6 +326,16 @@ Rank: stars gained in 14 days. A score (stars gained, discussion, articles, fork
 
 ---
 
+## Weekly Summaries (what the week means)
+
+Every Tuesday at 08:00, **Weekly Summaries** turns the week's checked news into at most 5 topic summaries. Related stories become one topic: an OpenAI drug result and an Anthropic Alzheimer trial are both "AI in drug discovery".
+
+1. **Only confirmed news.** A story is used only when it has an official source (the organisation itself, the paper or a regulator). Opinions count only from X accounts with at least 100,000 followers, and they are shown as opinions, never as facts.
+2. **Grouped into topics.** One model call groups the stories; a topic that continues one of the last 4 weeks keeps its name, so the weeks link up.
+3. **Where the topic stands now.** For each topic, a Google search reads up to 8 pages. The model lists the facts and marks every page official or not; code keeps only facts that an official page states.
+4. **One summary per topic:** This week (a dated timeline with story numbers, so `dig N` works), How it connects (to the last 4 weeks' summaries), Where it stands now, and big-account opinions.
+5. **One mark: ✅** = an official source. A topic is sent only with at least one ✅. PDF by email, a short Telegram version, one row per topic in the archive for the next weeks.
+
 ## Where the data lives
 
 ```mermaid
@@ -516,6 +526,7 @@ Changes made after that date are described in this README, but their workflow fi
 | Directories and Google links never count as articles about a tool | No |
 | Candidate search without topics (60 and 7 days, AI words only) and 6 more GitHub Trending pages (10 December 2026) | No: the public version searches 5 topics and reads one Trending page |
 | Runs started with `tools` never count for the repeat rule; only Monday runs do (10 December 2026) | No |
+| Weekly Summaries: weekly topic summaries from official sources, linked to past weeks (10 December 2026) | No |
 
 Everything else in this README (the daily research desk, the story archive, the bot, the story chat) is in the public files.
 
