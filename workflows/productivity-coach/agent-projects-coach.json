@@ -503,6 +503,9 @@
       "name": "Notion MCP Create Pages",
       "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
       "typeVersion": 1.4,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
       "position": [
         3070,
         1080
