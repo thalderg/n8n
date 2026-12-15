@@ -1,0 +1,266 @@
+{
+  "id": "5sKkcXLAlMiJKpcs",
+  "name": "Productivity Coach Demo | Save To Notion",
+  "nodes": [
+    {
+      "id": "s2n-title",
+      "name": "Title Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ],
+      "parameters": {
+        "content": "## Productivity Coach Demo | Save To Notion\n\nThe one way the \"Productivity Agent\" and \"Projects Coach\" write rows in Notion. The agent sends a list of rows (create or update) in one tool call; this workflow writes them one by one and answers, row by row, what was saved and what was not, with the reason.\n\nCalled by: \"Productivity Agent\" and \"Projects Coach\" (tool \"Save Rows To Notion\"); the agent waits for the answer.\nWhy it exists (user, 2026-12-15): the hosted Notion MCP let the models add fields Notion refused (creation_mode, position, template_id) and accepted wrong link ids in silence. Here the shape is fixed in code, and every value is checked against the table's own columns.\n\n**Services called:** Notion API (\"Notion account\"): tables Weekly Plan, Tasks, Subtasks, Scratchpad, Projects, Project Ideas, Weekly Reviews. No model, no other workflow.",
+        "width": 1460,
+        "height": 360,
+        "color": 5
+      }
+    },
+    {
+      "id": "s2n-section",
+      "name": "Check Write And Report Section Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        160
+      ],
+      "parameters": {
+        "content": "## Check, Write And Report\n\nTriggered by: When Called By An Agent\n\nWhat it does, step by step:\n1. Parse Rows And Plan Reads: checks each row (action, table, page_id, fields) and lists the reads needed.\n2. Read Table Columns And Rows (Notion API): reads the columns of each table used, each row to update and each linked row, 3 per second.\n3. Build Notion Writes: converts each value to its column type; refuses a row with an unknown or computed column, a missing option, or a link id that is not a row of the linked table.\n4. Create Or Update Rows (Notion API): one write per accepted row, 3 per second.\n5. Report Saved And Not Saved Rows: saved rows with id and name, refused rows with the reason, and any link that did not stick.",
+        "width": 1460,
+        "height": 640,
+        "color": 7
+      }
+    },
+    {
+      "id": "s2n-trigger",
+      "name": "When Called By An Agent",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        640
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "rows",
+              "type": "any"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s2n-parse",
+      "name": "Parse Rows And Plan Reads",
+      "notes": "Why Code: one pass parses the agent's list (JSON or text), checks each row's shape and lists the Notion reads (columns, rows to update, link ids) without duplicates.",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        640
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Reads the agent's row list, checks its shape and lists the Notion reads the writes need:\n// the columns of each table used, every row to update and every row a link points to.\n// The table names map to this system's Notion tables (the demo copy has its own ids).\nconst TABLES = {\n  \"Weekly Plan\": \"YOUR_NOTION_WEEKLY_PLAN_DATA_SOURCE_ID\",\n  \"Tasks\": \"YOUR_NOTION_TASKS_DATA_SOURCE_ID\",\n  \"Subtasks\": \"YOUR_NOTION_SUBTASKS_DATA_SOURCE_ID\",\n  \"Scratchpad\": \"YOUR_NOTION_SCRATCHPAD_DATA_SOURCE_ID\",\n  \"Projects\": \"YOUR_NOTION_PROJECTS_DATA_SOURCE_ID\",\n  \"Project Ideas\": \"YOUR_NOTION_PROJECT_IDEAS_DATA_SOURCE_ID\",\n  \"Weekly Reviews\": \"YOUR_NOTION_WEEKLY_REVIEWS_DATA_SOURCE_ID\"\n};\nconst API = 'https://api.notion.com/v1/';\nconst ID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;\nconst ID_ANY = /[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/gi;\nconst norm = (s) => { const h = String(s).replace(/-/g, '').toLowerCase(); return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-'); };\nconst tableKey = (t) => Object.keys(TABLES).find(k => k.toLowerCase() === String(t || '').trim().toLowerCase());\n\nlet raw = $input.first().json.rows;\nif (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (e) { raw = null; } }\nif (raw && !Array.isArray(raw) && Array.isArray(raw.rows)) raw = raw.rows;\nif (raw && !Array.isArray(raw) && typeof raw === 'object') raw = [raw];\nif (!Array.isArray(raw)) raw = [];\n\nconst rows = [];\nconst failed = [];\nif (!raw.length) failed.push({ row: 0, reason: 'No rows received. Send \"rows\": a list of {\"action\",\"table\",\"page_id\" (update only),\"fields\"}.' });\nraw.forEach((r, i) => {\n  const n = i + 1;\n  if (!r || typeof r !== 'object') { failed.push({ row: n, reason: 'This row is not an object.' }); return; }\n  const action = String(r.action || (r.page_id ? 'update' : 'create')).toLowerCase();\n  const table = tableKey(r.table);\n  // \"properties\" is accepted as another name for \"fields\" (the old Notion tool used it)\n  const fields = r.fields || r.properties;\n  const why = [];\n  if (!['create', 'update'].includes(action)) why.push('action must be \"create\" or \"update\" (to remove a row use Move Row To Trash).');\n  if (!table) why.push('table \"' + (r.table || '') + '\" is unknown. Tables: ' + Object.keys(TABLES).join(', ') + '.');\n  if (!fields || typeof fields !== 'object' || Array.isArray(fields) || !Object.keys(fields).length) why.push('fields is empty: give at least one column and its value.');\n  if (action === 'update' && !ID.test(String(r.page_id || ''))) why.push('update needs page_id, the id of the row to change.');\n  if (why.length) { failed.push({ row: n, table: r.table || '', reason: why.join(' ') }); return; }\n  rows.push({ row: n, action, table, page_id: action === 'update' ? norm(r.page_id) : null, fields });\n});\n\n// Reads: each table's columns, each row to update, each id used as a link value\nconst reads = new Map();\nfor (const r of rows) {\n  reads.set('table:' + r.table, API + 'data_sources/' + TABLES[r.table]);\n  if (r.page_id) reads.set('page:' + r.page_id, API + 'pages/' + r.page_id);\n  for (const v of Object.values(r.fields)) {\n    for (const id of (JSON.stringify(v ?? '').match(ID_ANY) || [])) reads.set('page:' + norm(id), API + 'pages/' + norm(id));\n  }\n}\nconst items = [...reads].map(([key, url]) => ({ json: { key, url } }));\n// No valid row: one harmless read keeps the chain running, so the agent still gets its answer\nif (!items.length) items.push({ json: { key: 'none', url: API + 'users/me' } });\nitems[0].json.rows = rows;\nitems[0].json.failed = failed;\nitems[0].json.tables = TABLES;\nreturn items;\n"
+      }
+    },
+    {
+      "id": "s2n-read",
+      "name": "Read Table Columns And Rows (Notion API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        480,
+        640
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2025-09-03"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 3,
+              "batchInterval": 1100
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "id": "s2n-build",
+      "name": "Build Notion Writes",
+      "notesInFlow": true,
+      "notes": "Why Code: converts each value to its column type from the live table columns and checks options and link ids. A row with any problem is refused with its reason; the others become one write each.",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        640
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Turns each row into one Notion write, using the table's own columns: every value gets the format its column type needs.\n// A row is refused, with the reason, when a column is unknown or computed, an option does not exist,\n// the row to update is in another table, or a link id is not a row of the linked table. Nothing is guessed.\nconst plan = $('Parse Rows And Plan Reads').all().map(i => i.json);\nconst reads = $input.all().map(i => i.json);\nconst got = {};\nplan.forEach((p, i) => { got[p.key] = reads[i] || null; });\nconst { rows, failed, tables } = plan[0];\nconst API = 'https://api.notion.com/v1/';\nconst ID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;\nconst norm = (s) => { const h = String(s).replace(/-/g, '').toLowerCase(); return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-'); };\nconst tableName = (dsId) => Object.keys(tables).find(k => norm(tables[k]) === norm(dsId || '')) || 'another table';\nconst isPage = (p) => p && p.object === 'page' && !p.in_trash && !p.archived;\nconst parentDs = (p) => (p && p.parent && (p.parent.data_source_id || p.parent.database_id)) || '';\nconst empty = (v) => v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length);\nconst text = (v) => {\n  const s = typeof v === 'string' ? v : JSON.stringify(v);\n  const out = [];\n  for (let i = 0; i < s.length; i += 2000) out.push({ type: 'text', text: { content: s.slice(i, i + 2000) } });\n  return out;\n};\nconst pickOption = (v, options) => {\n  const o = (options || []).find(x => x.name.toLowerCase() === String(v).trim().toLowerCase());\n  return o ? o.name : null;\n};\n\nconst writes = [];\nfor (const r of rows) {\n  const why = [];\n  const schema = got['table:' + r.table];\n  if (!schema || schema.object !== 'data_source') {\n    failed.push({ row: r.row, table: r.table, reason: 'Could not read the columns of ' + r.table + ': ' + ((schema && schema.message) || 'no answer from Notion') });\n    continue;\n  }\n  const cols = schema.properties || {};\n  if (r.action === 'update') {\n    const page = got['page:' + r.page_id];\n    if (!isPage(page)) why.push('page_id ' + r.page_id + ' is not an existing row (copy it from the snapshot or a tool result).');\n    else if (norm(parentDs(page)) !== norm(tables[r.table])) why.push('page_id ' + r.page_id + ' is a row of ' + tableName(parentDs(page)) + ', not of ' + r.table + '.');\n  }\n  const properties = {};\n  const links = {};\n  for (let [key, value] of Object.entries(r.fields)) {\n    // \"date:Due Date:start\" (old Notion tool format) means the column \"Due Date\"; its \"is_datetime\" twin is dropped\n    const m = /^date:(.+):(start|end|is_datetime)$/.exec(key);\n    if (m) { if (m[2] !== 'start') continue; key = m[1]; }\n    const name = cols[key] ? key : Object.keys(cols).find(k => k.toLowerCase() === key.trim().toLowerCase());\n    const col = name && cols[name];\n    if (!col) { why.push('column \"' + key + '\" does not exist in ' + r.table + '.'); continue; }\n    const t = col.type;\n    if (t === 'title' || t === 'rich_text') {\n      properties[name] = { [t]: empty(value) ? [] : text(value) };\n    } else if (t === 'number') {\n      if (empty(value)) { properties[name] = { number: null }; continue; }\n      const num = typeof value === 'number' ? value : Number(String(value).replace(/[%\\s,]/g, ''));\n      if (Number.isNaN(num)) why.push(name + ' needs a number, got \"' + value + '\".');\n      else properties[name] = { number: num };\n    } else if (t === 'select' || t === 'status') {\n      if (empty(value)) { if (t === 'status') why.push(name + ' cannot be empty.'); else properties[name] = { select: null }; continue; }\n      const opt = pickOption(value, col[t].options);\n      if (!opt) why.push(name + ' has no option \"' + value + '\". Options: ' + col[t].options.map(o => o.name).join(', ') + '.');\n      else properties[name] = { [t]: { name: opt } };\n    } else if (t === 'multi_select') {\n      const list = empty(value) ? [] : Array.isArray(value) ? value : String(value).split(',');\n      const names = [];\n      for (const v of list) { const opt = pickOption(v, col.multi_select.options); if (opt) names.push({ name: opt }); else why.push(name + ' has no option \"' + String(v).trim() + '\". Options: ' + col.multi_select.options.map(o => o.name).join(', ') + '.'); }\n      properties[name] = { multi_select: names };\n    } else if (t === 'date') {\n      if (empty(value)) { properties[name] = { date: null }; continue; }\n      const d = typeof value === 'object' && !Array.isArray(value) ? value : { start: String(value) };\n      if (!/^\\d{4}-\\d{2}-\\d{2}/.test(String(d.start || ''))) why.push(name + ' needs a date as yyyy-mm-dd, got \"' + JSON.stringify(value) + '\".');\n      else properties[name] = { date: { start: String(d.start), ...(d.end ? { end: String(d.end) } : {}) } };\n    } else if (t === 'checkbox') {\n      properties[name] = { checkbox: value === true || String(value).toLowerCase() === 'true' };\n    } else if (t === 'url' || t === 'email' || t === 'phone_number') {\n      properties[name] = { [t]: empty(value) ? null : String(value) };\n    } else if (t === 'relation') {\n      const list = empty(value) ? [] : Array.isArray(value) ? value : String(value).split(',');\n      const target = col.relation.data_source_id;\n      const ids = [];\n      for (const v of list) {\n        const raw = String(typeof v === 'object' && v ? v.id : v).trim();\n        if (!ID.test(raw)) { why.push(name + ' needs row ids, got \"' + raw + '\".'); continue; }\n        const id = norm(raw);\n        const page = got['page:' + id];\n        if (!isPage(page)) why.push(name + ': ' + id + ' is not an existing row. Copy the id exactly from the snapshot or a tool result.');\n        else if (norm(parentDs(page)) !== norm(target)) why.push(name + ': ' + id + ' is a row of ' + tableName(parentDs(page)) + ', not of ' + tableName(target) + '.');\n        else ids.push(id);\n      }\n      properties[name] = { relation: ids.map(id => ({ id })) };\n      links[name] = ids;\n    } else {\n      why.push('column \"' + name + '\" (' + t + ') is filled by Notion and cannot be written.');\n    }\n  }\n  if (r.action === 'create') {\n    const titleCol = Object.keys(cols).find(k => cols[k].type === 'title');\n    if (!properties[titleCol] || !properties[titleCol].title.length) why.push('a new row needs its name (\"' + titleCol + '\").');\n  }\n  if (why.length) { failed.push({ row: r.row, table: r.table, reason: why.join(' ') }); continue; }\n  writes.push({\n    row: r.row, action: r.action, table: r.table, fields: r.fields, links,\n    method: r.action === 'create' ? 'POST' : 'PATCH',\n    url: API + 'pages' + (r.action === 'update' ? '/' + r.page_id : ''),\n    body: r.action === 'create' ? { parent: { type: 'data_source_id', data_source_id: tables[r.table] }, properties } : { properties },\n  });\n}\nconst items = writes.map(w => ({ json: w }));\n// No row to write: one harmless read keeps the chain running, so the agent still gets its answer\nif (!items.length) items.push({ json: { row: 0, method: 'POST', url: API + 'search', body: { page_size: 1 } } });\nitems[0].json.failed = failed;\nreturn items;\n"
+      }
+    },
+    {
+      "id": "s2n-write",
+      "name": "Create Or Update Rows (Notion API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        960,
+        640
+      ],
+      "parameters": {
+        "method": "={{ $json.method }}",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2025-09-03"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 3,
+              "batchInterval": 1100
+            }
+          }
+        }
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "id": "s2n-report",
+      "name": "Report Saved And Not Saved Rows",
+      "notes": "Why Code: pairs each write with Notion's answer and checks that every link really stuck, then builds the one answer the agent reads.",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        640
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// One answer for the agent: each row saved (with its id and name as Notion returned them) or not saved (with the reason).\n// A link is checked again in Notion's answer: a link that did not stick is reported, so the agent never claims it.\nconst writes = $('Build Notion Writes').all().map(i => i.json);\nconst answers = $input.all().map(i => i.json);\nconst failed = [...(writes[0].failed || [])];\nconst saved = [];\nconst notionError = (a) => {\n  if (!a) return 'no answer from Notion';\n  const e = a.error;\n  if (e) return typeof e === 'string' ? e : (e.description || e.message || JSON.stringify(e)).slice(0, 300);\n  return a.message || ('unexpected answer: ' + JSON.stringify(a).slice(0, 200));\n};\nconst flat = (v) => (typeof v === 'string' ? v : JSON.stringify(v)).replace(/\\s+/g, ' ').slice(0, 150);\nwrites.forEach((w, i) => {\n  if (!w.row) return;\n  const a = answers[i];\n  if (!a || a.object !== 'page' || !a.id) { failed.push({ row: w.row, table: w.table, reason: 'Notion refused the write: ' + notionError(a) }); return; }\n  const props = a.properties || {};\n  const titleProp = Object.values(props).find(p => p.type === 'title');\n  const title = titleProp ? titleProp.title.map(t => t.plain_text).join('') : '';\n  const lost = [];\n  for (const [col, ids] of Object.entries(w.links || {})) {\n    const kept = ((props[col] && props[col].relation) || []).map(x => x.id);\n    for (const id of ids) if (!kept.includes(id)) lost.push(col + ' ' + id);\n  }\n  const row = { row: w.row, action: w.action === 'create' ? 'created' : 'updated', table: w.table, id: a.id, name: title, written: Object.entries(w.fields).filter(([k]) => !/:is_datetime$/.test(k)).map(([k, v]) => k.replace(/^date:(.+):start$/, '$1') + ' = ' + flat(v)).join('; ') };\n  if (lost.length) row.link_not_saved = lost.join(', ');\n  saved.push(row);\n});\nfailed.sort((a, b) => a.row - b.row);\nconst summary = saved.length + ' saved, ' + failed.length + ' not saved' + (failed.length ? '. Fix only the rows in not_saved and send them again; the saved rows are done.' : '.');\nreturn [{ json: { summary, saved, not_saved: failed } }];\n"
+      }
+    }
+  ],
+  "connections": {
+    "When Called By An Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Rows And Plan Reads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Rows And Plan Reads": {
+      "main": [
+        [
+          {
+            "node": "Read Table Columns And Rows (Notion API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Table Columns And Rows (Notion API)": {
+      "main": [
+        [
+          {
+            "node": "Build Notion Writes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Notion Writes": {
+      "main": [
+        [
+          {
+            "node": "Create Or Update Rows (Notion API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Or Update Rows (Notion API)": {
+      "main": [
+        [
+          {
+            "node": "Report Saved And Not Saved Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "errorWorkflow": "YOUR_ERROR_WORKFLOW_ID",
+    "timezone": "Europe/Rome",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": "pdProductivity01,pdProjectsCoach1"
+  },
+  "active": false
+}

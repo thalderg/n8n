@@ -4,7 +4,7 @@
 
 It plans your week and your day from the top down: long-term **projects**, the **weekly goals** that move them, the **daily tasks** for each goal and the **subtasks** of each task. It tells you what is on today, ticks things off when you say so, and every Saturday a coach reviews the week with you: what was met, what was not, and what is worth doing next week.
 
-Built with n8n: 2 AI agents, 1 router, 1 scheduler, 3 services, and 7 Notion tables.
+Built with n8n: 2 AI agents, 1 router, 1 scheduler, 4 services, and 7 Notion tables.
 
 > The data in this demo is invented: Alex Rivera, a freelance automation consultant in Warsaw, his partner Sam and their daughter Mia. The system is a copy of a personal assistant that runs every day for a real person.
 
@@ -88,6 +88,9 @@ flowchart TD
     WF2 --> C
     P --> T["Read Plan Tree"]
     C --> T
+    P --> W["Save To Notion"]
+    C --> W
+    W --> N
     T <--> N[("Notion<br/>Projects, Weekly Plan, Tasks,<br/>Subtasks, Scratchpad, Ideas, Reviews")]
     P <--> G["Google Calendar"]
     P --> S["Task Status Sync"]
@@ -105,6 +108,7 @@ flowchart TD
 | **Productivity Agent** | called by WF1 or WF2 | goals, tasks, subtasks, calendar, scratchpad |
 | **Projects Coach** | called by WF1 or WF2 | projects, ideas, focus, weekly review |
 | **Read Plan Tree** | called by both agents | reads projects → goals → tasks → subtasks in one pass |
+| **Save To Notion** | called by both agents as a tool | the only way the agents create or update rows: checks each row against its table, writes it, answers row by row |
 | **Task Status Sync** | every 12 h and after each Productivity reply | closes parents when their children are done, counts moves, keeps subtask dates in line |
 | **Send And Log Reply** | called by the agents | formats the card, logs the turn, sends it |
 | **Pin Tags Message** | once, by hand | pins the help message with the agent tags |
@@ -222,6 +226,7 @@ If you miss Saturday, a review from Monday to Friday still scores last week and 
 
 ## How it stays reliable
 
+- **One checked writer.** The agents never write Notion directly. They send a list of rows to *Save To Notion*, which reads each table's own columns and refuses, with the reason, an unknown or computed column, an option that does not exist, or a link ID that is not a row of the linked table. The agent may say "saved" only for the rows Notion returned. Why: when the agents wrote through the hosted Notion MCP, the model added fields Notion refused and the agent crashed, and a wrong link ID was saved without its link while the agent said it was done.
 - **One shared reader.** *Read Plan Tree* gives both agents the same view of projects, goals, tasks and subtasks. If a project or goal was renamed, the agent is told (matched by page ID).
 - **Parents and children stay in step, in code.** *Task Status Sync* closes a task when all its subtasks are done and a goal when all its tasks are done, counts date moves, and moves subtasks with their task. "Mark the task done" closes its open subtasks; "all done except the follow-up call" leaves that one open.
 - **Action log.** After each turn, the agent saves in its chat memory the Notion writes it really made, from the tool results. "Try again" never creates duplicates.
@@ -386,15 +391,15 @@ erDiagram
 
 ## Setup
 
-You need: a recent n8n version (the workflows use Data Tables and the MCP Client node), a Telegram bot, a Notion workspace, a Google Calendar, an OpenAI-compatible LLM key (Venice in the demo), and a Postgres database for the chat memory.
+You need: a recent n8n version (the workflows use Data Tables), a Telegram bot, a Notion workspace, a Google Calendar, an OpenAI-compatible LLM key (Venice in the demo), and a Postgres database for the chat memory.
 
 1. **Telegram:** create a bot with [@BotFather](https://core.telegram.org/bots#how-do-i-create-a-bot) and add a *Telegram API* credential in n8n. Send `/start`; your chat ID is `message.chat.id` in the first execution.
 2. **Google Calendar:** create a calendar for the assistant and add a *Google Calendar OAuth2* credential. The calendar ID is under Settings → Integrate calendar.
-3. **Notion:** create the 7 tables and the 3 memory pages above under one page and share it with a Notion integration. Add a *Notion API* and a *Notion MCP* credential.
+3. **Notion:** create the 7 tables and the 3 memory pages above under one page and share it with a Notion integration. Add a *Notion API* credential (all reads and writes use it).
 4. **LLM:** an *OpenAI* credential with your provider's base URL (Venice: `https://api.venice.ai/api/v1`).
 5. **Postgres:** add a *Postgres* credential for the chat memory. You do not need to create any table: the first time an agent gets a message, its *Postgres Chat Memory* node creates the table `n8n_chat_histories` in the database of your credential (that database user needs permission to create tables). The table holds only the chat history. Each agent keeps its own conversation in it (the key is `demo-<chat id>-<agent name>`), so the [Budget Coach](../budget-coach/) agents can use the same table. The Projects Coach reads the last 20 exchanges (40 messages), the Productivity Agent the last 10 (20 messages); older rows stay in the table until you delete them.
 6. **Data Table:** an n8n Data Table with the log columns above.
-7. **Import** in this order: the three `service-` files, the two `agent-` files, `wf2-scheduled-check-ins`, `wf1-telegram-router`, `utility-pin-tags-message`. If n8n gives a workflow a new ID, select the right workflow again in each *Execute Workflow* node.
+7. **Import** in this order: the four `service-` files, the two `agent-` files, `wf2-scheduled-check-ins`, `wf1-telegram-router`, `utility-pin-tags-message`. If n8n gives a workflow a new ID, select the right workflow again in each *Execute Workflow* node.
 8. **Replace the placeholders:**
 
    | Placeholder | Value |
