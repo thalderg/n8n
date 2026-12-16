@@ -6,8 +6,6 @@ When a workflow fails, n8n hands the error to this handler. It decides how serio
 
 Built with n8n: 1 error handler, 1 watchdog, 1 demo workflow.
 
-<p align="center"><a href="https://youtu.be/4jvEd0MRxfE"><img src="https://img.youtube.com/vi/4jvEd0MRxfE/maxresdefault.jpg" alt="Watch the demo on YouTube" width="560"></a><br><b>▶ <a href="https://youtu.be/4jvEd0MRxfE">Watch the demo on YouTube</a></b></p>
-
 ---
 
 ## In 30 seconds
