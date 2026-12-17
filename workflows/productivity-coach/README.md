@@ -108,7 +108,7 @@ flowchart TD
 | **Productivity Agent** | called by WF1 or WF2 | goals, tasks, subtasks, calendar, scratchpad |
 | **Projects Coach** | called by WF1 or WF2 | projects, ideas, focus, weekly review |
 | **Read Plan Tree** | called by both agents | reads projects → goals → tasks → subtasks in one pass |
-| **Save To Notion** | called by both agents as a tool | the only way the agents create or update rows: checks each row against its table, writes it, answers row by row |
+| **Save To Notion** | called by both agents as a tool | the only way the agents create, update or remove rows (notes included): checks each row against its table, writes it, answers row by row |
 | **Task Status Sync** | every 12 h and after each Productivity reply | closes parents when their children are done, counts moves, keeps subtask dates in line |
 | **Send And Log Reply** | called by the agents | formats the card, logs the turn, sends it |
 | **Pin Tags Message** | once, by hand | pins the help message with the agent tags |
@@ -226,7 +226,7 @@ If you miss Saturday, a review from Monday to Friday still scores last week and 
 
 ## How it stays reliable
 
-- **One checked writer.** The agents never write Notion directly. They send a list of rows to *Save To Notion*, which reads each table's own columns and refuses, with the reason, an unknown or computed column, an option that does not exist, or a link ID that is not a row of the linked table. The agent may say "saved" only for the rows Notion returned. Why: when the agents wrote through the hosted Notion MCP, the model added fields Notion refused and the agent crashed, and a wrong link ID was saved without its link while the agent said it was done.
+- **One checked writer.** The agents never write Notion directly. They send a list of rows to *Save To Notion*, which reads each table's own columns and refuses, with the reason, an unknown or computed column, an option that does not exist, or a link ID that is not a row of the linked table. The agent may say "saved" only for the rows Notion returned. Removing a row (Productivity Agent only, a fixed setting in its tool node) moves it to the Notion trash, restorable for 30 days. Why: when the agents wrote through the hosted Notion MCP, the model added fields Notion refused and the agent crashed, and a wrong link ID was saved without its link while the agent said it was done.
 - **One shared reader.** *Read Plan Tree* gives both agents the same view of projects, goals, tasks and subtasks. If a project or goal was renamed, the agent is told (matched by page ID).
 - **Parents and children stay in step, in code.** *Task Status Sync* closes a task when all its subtasks are done and a goal when all its tasks are done, counts date moves, and moves subtasks with their task. "Mark the task done" closes its open subtasks; "all done except the follow-up call" leaves that one open.
 - **Action log.** After each turn, the agent saves in its chat memory the Notion writes it really made, from the tool results. "Try again" never creates duplicates.
