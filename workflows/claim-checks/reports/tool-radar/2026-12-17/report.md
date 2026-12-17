@@ -2,58 +2,285 @@
 
 # Tool Radar · 17 Dec 2026
 
-3 Dec – 17 Dec 2026 · 19 tools checked
+3 Dec – 17 Dec 2026 · 18 tools checked
 
-Coding agents get new ways to see and control the world around them. T3 Code unifies multiple agents across devices, while DeskDive and Opensky let them operate your desktop by voice or text. Memory systems like Hindsight and ECC help agents learn across sessions.
+Agents are taking over more of the machine: voice and screen control, coding across devices, and even local music generation. Orca and T3 Code orchestrate coding agents remotely, while Freefall and Opensky let any LLM drive your desktop.
 
 🔥 Top 10 growing: most stars gained in the last 14 days on all of GitHub (found in GitHub’s public star feed, counted up to 2026-12-17; the numbers come from each repository’s own star history). ✅ Official: an organisation whose domain GitHub shows as verified, or whose repository homepage is on its own site. 👥 Community: every other author. 📰 Covered by: independent articles about the tool inside the window. 🚀 Born this week: created in the last 7 days with at least 200 stars, most stars gained first; it can also sit in the top list. 🗓 Created: the age of the repository. Unverified, disputed and non-AI tools are left out. ⚠️ A warning on a card (no discussion found, or stars far ahead of use: no code change for 3+ weeks, or very few comments) never removes a tool. Marks inside a card: ✅ confirmed, 🔸 stated by the tool only, 👥 reported by users, ❔ not confirmed, ❌ contradicted.
 
 ## 🔥 Top 10 growing: Official and Community, any age, most stars gained in the last 14 days
 
-### 1\. #541 t3code ✅ _Official_
+### 1\. #528 orca ✅ _Official_
 
-[pingdotgg/t3code](https://github.com/pingdotgg/t3code) · 🗓 Created 311 days ago · <https://t3.codes>
+[stablyai/orca](https://github.com/stablyai/orca) · 🗓 Created 275 days ago · <https://orca.dev>
 
-_Remote control plane for Claude Code, Codex and other coding agents._
+_Runs a fleet of AI coding agents with your own subscriptions across devices._
 
-![t3code](images/01.png)
+![orca](images/01.jpg)
 
-**103k stars (+15k in 14 days, +7.3k last 7) · 17k forks (+100+) · 413 upvotes · 97 comments** · in the last 14 days
+**191k stars (+36k in 14 days, +17k last 7) · 12k forks (+100+) · 31 upvotes · 29 comments · 6 X posts** · in the last 14 days
 
-**What it is.** T3 Code is an open-source control plane for coding agents, built by Ping.gg (Theo and team). It runs as a server on your machine and provides a unified interface to control agents you already have installed and signed into, such as Claude Code, Codex, OpenCode, Grok Build, and others via ACP. It requires macOS, Windows, or Linux for the server, with desktop, web, iOS and Android clients available.
+**What it is.** Orca is an open-source agent IDE made by Stably, a YC-backed organization. It lets users run bots with their own AI subscriptions like Claude Code, Grok, and Codex. It needs macOS, Windows, or Linux for desktop, plus iOS or Android for mobile, and supports remote runtimes via SSH or cloud VMs.
 
-**How it works.** A local server starts the agents you have installed, while desktop, browser, or phone clients connect to show the same threads. Each thread can run in its own Git worktree, with built-in diff review, commit, push, and pull request actions. Users can change models mid-thread or hand off tasks between agents. Remote access works over local network, Tailscale, or T3 Connect.
+**How it works.** Users create worktrees where agents operate in isolated environments. A coordinator agent can split tasks and start worker agents in parallel workspaces. The tool provides both a Chat UI and raw CLI, with a mobile companion app for notifications and replies when agents need input.
 
-**Why use it.** It solves the problem of being tied to one agent interface or one machine: you can start a thread at your desk and approve the next step from your phone. The README notes it was built because existing solutions like the Codex desktop app, Conductor, Claude Desktop and Cursor Glass did not meet the team's bar for performance, remote access, and openness.
+**Why use it.** Orca solves the problem of managing multiple AI agents and keeping them running when your laptop sleeps. Users can ask a bot in Slack or Linear to fix a bug and return to a tested pull request. The mobile app pings you when an agent needs input, so work continues away from your desk.
 
-**What people said.** A Reddit thread with 360 upvotes accused T3 Code of secretly collecting telemetry data despite homepage claims of no telemetry unless opted in, sparking debate about hypocrisy versus the actual severity of the data collected. Another Reddit thread with 49 upvotes praised the ability to fork and customize, though one user noted PRs are rarely accepted from non-team members. A Hacker News comment said multi-repo support was the feature keeping people on legacy Cursor. Several users mentioned alternatives like Coral Terminal and OpenCrude for those concerned about privacy.
+**What people said.** Discussion on Reddit compared Orca to Herdr, with some users praising Orca's daily releases and bots feature, while others reported crashes and switched away. One user called Orca 'the best experience so far working with LLMs' for running overnight on a home server. Another said 'Orca is buggy and herdr works,' citing hourly crashes. A Hacker News comment joked that Orca bots 'complain about my code' like office teammates. There was little direct discussion of Orca's own repository issues.
 
 **Likes**
 
-* Forkable under MIT license
-* Multi-provider orchestration in one thread
-* Remote approval from phone
+* Best experience so far working with LLMs
+* Daily releases with nice features
+* Run overnight on home server
 
 **Pause**
 
-* Telemetry privacy concerns raised by users
-* PR contributions rarely accepted from outsiders
-* Very new project with rapid nightly releases
+* Crashes every other hour reported by some users
+* Confusing orchestration setup for new users
+* Heavy RAM usage compared to leaner alternatives
 
-**Safety.** MIT licensed, last committed 2026-12-17, with 1,741 contributors. No open security issues mentioned in inputs. The tool runs agents on your local machine with full access to your code, filesystem, and Git repositories; remote access requires pairing and network configuration. Agents run with the permissions of the user account.
+**Safety.** MIT licence. Last commit pushed 2026-12-17\. 1,160 contributors. No open security issues mentioned in inputs. The tool can access user's GitHub and Linear accounts, SSH hosts, cloud VMs, and Slack, with bots running on the user's own AI subscriptions.
 
-**My take.** Developers who already use multiple coding agents and want one cross-device interface should try it, but audit the telemetry settings carefully given the community scrutiny.
+**My take.** Teams already using Claude Code or Codex who want orchestration across multiple machines should try it. The thing to watch is stability under load, given user reports of frequent crashes.
+
+**What was checked**
+
+* ✅ confirmed: Orca is open-source under MIT licence ([source](https://github.com/stablyai/orca))
+* ✅ confirmed: Orca has 190,746 GitHub stars ([source](https://github.com/stablyai/orca))
+* 🔸 stated by the tool only: Orca is #50 top GitHub repo of all time ([source](https://x.com/JinjingLiang/status/2132539366249562227))
+* ✅ confirmed: Orca was flagged and hidden by GitHub ([source](https://x.com/orca%5Fbuild/status/2123273878730633531))
+* 👥 reported by users: Orca crashes every other hour ([source](https://www.reddit.com/r/herdr/comments/1y7d2cu/))
+* 👥 reported by users: Orca has daily releases ([source](https://www.reddit.com/r/herdr/comments/1y7d2cu/))
+* 👥 reported by users: Orca is the best experience for working with LLMs ([source](https://www.reddit.com/r/herdr/comments/1y7d2cu/))
+* 👥 reported by users: Orca is buggy compared to Herdr ([source](https://www.reddit.com/r/herdr/comments/1y7d2cu/))
+
+**Threads**
+
+* <https://www.reddit.com/r/OrcaADE/comments/1y3eaty/>
+* <https://www.reddit.com/r/herdr/comments/1y7d2cu/>
+* <https://news.ycombinator.com/item?id=50576993>
+
+Label: Official. Published by Stably (stably.ai), domain verified on GitHub. Score 19.19.
+
+---
+
+### 2\. #529 sculta 👥 _Community_
+
+[wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) · 🗓 Created 14 days ago
+
+_Pure-Rust headless 3D modeling engine with declarative pipe language for AI agents._
+
+![sculta](images/02.png)
+
+**31k stars (+25k in 14 days, +13k last 7) · 2.3k forks (+100+) · 607 upvotes · 51 comments · 6 X posts** · in the last 14 days
+
+**What it is.** Sculta is a \~1.7 MB native / \~0.8 MB WASM pure-Rust 3D polyhedral and B-rep modeling engine built by Nebula (wrong-nebula) as an independent alternative to headless Blender. It runs via CLI, npm/WASM, or as an MCP server, and requires no GPU or large runtime.
+
+**How it works.** Users write declarative \`Sculta-Pipe\` scripts that chain primitives and operations with semantic selectors like \`top\_rim\` and \`vertical\`, avoiding fragile vertex indices. The engine performs strict-by-default manifold CSG booleans, generates zero-GPU studio PNG renders and SVG blueprints, and exports to GLB, STEP, STL, OBJ, 3MF, and other formats.
+
+**Why use it.** It replaces the 953 MB headless Blender stack and brittle \`bpy\` scripting for AI agents. The README claims \~77×–89× faster cold-start eval, \~3.5× fewer LLM tokens, and 95.5%–100% pass rates versus 79.1% for \`bpy\` in multi-model tests. Example: \`flange = box(4, 2, 0.4) | cut(cyl(0.5, 1)) | cut(cyl(0.25, 1), at=\[...\])\` produces a manufacturable part with preview and blueprint in one command.
+
+**What people said.** Users on Reddit praised the concept of headless software built specifically for agents, with one calling it "one of the next areas I expect anthropic, et al, to expand into." Others asked how it differs from OpenSCAD or build123d, and one user reported using it as "primary in my pipeline" for modular assets. A complaint surfaced about too many incoming PRs and merge conflicts slowing contributions. On GitHub, the top issue by far is a relicensing proposal to MIT OR Apache-2.0 needing contributor consent, with 23 comments. Other open issues report STEP import skipping certain faces, \`cut\` silently ignoring single-tuple offsets, and heavy production meshes hitting hard-coded import limits over MCP.
+
+**Likes**
+
+* \~77×–89× faster than headless Blender
+* \~3.5× fewer LLM tokens
+* Zero-GPU studio renders in \~2.8 ms
+
+**Pause**
+
+* Relicensing to MIT/Apache-2.0 still pending consent
+* Heavy meshes hit MCP import limits
+* STEP import skips COMPLEX instance faces
+
+**Safety.** Licensed under GPL-3.0; last commit pushed 2026-12-14\. 46 contributors. 283 open issues. No security issues mentioned in the inputs. The tool can read and write local files (meshes, images, blueprints) and execute modeling scripts; the MCP server and optional HTTP server expand network exposure.
+
+**My take.** AI agent builders and mechanical-CAD automators should try this for the tiny footprint and strict boolean semantics. Watch whether the GPL-3.0 license changes and whether the B-rep STEP fidelity gaps close for production engineering workflows.
+
+**What was checked**
+
+* 🔸 stated by the tool only: Pure-Rust binary of \~1.7 MB native / \~0.8 MB WASM ([source](https://github.com/wrong-nebula/sculta))
+* 🔸 stated by the tool only: \~77×–89× faster cold-start eval + GLB export than headless Blender bpy ([source](https://github.com/wrong-nebula/sculta))
+* 🔸 stated by the tool only: 3.49× fewer completion tokens, up to 15.5× ([source](https://github.com/wrong-nebula/sculta))
+* 🔸 stated by the tool only: 95.5%–100% pass rate vs 79.1% for bpy in 12-model/9-lab tests ([source](https://github.com/wrong-nebula/sculta))
+* ✅ confirmed: Formerly named Forma ([source](https://www.reddit.com/r/BestGitHubRepos/comments/1yheg2d/))
+* ✅ confirmed: Relicensing to MIT OR Apache-2.0 proposed but pending contributor consent ([source](https://github.com/wrong-nebula/sculta/issues/362))
+* ✅ confirmed: STEP import skips faces whose surface or trim curve is a COMPLEX instance ([source](https://github.com/wrong-nebula/sculta/issues/768))
+* ✅ confirmed: cut() single-tuple offset silently ignored even in strict mode ([source](https://github.com/wrong-nebula/sculta/issues/762))
+
+**📰 Covered by**
+
+* [guidady.com](https://guidady.com/d/item/sculta/) · 2026-12-08
+* [aiposthub.com](https://www.aiposthub.com/en/what-is-sculta-a-pure-rust-3d-modeling-engine-with-over-12-000-github-stars-just-1-7mb-lets-ai-agents-generate-step-engineering-files-direct-en-759d03/) · 2026-12-08
+* [directedgames.com](https://directedgames.com/tools/sculta/) · 2026-12-09
+
+**Threads**
+
+* <https://www.reddit.com/r/BestGitHubRepos/comments/1yheg2d/>
+* <https://www.reddit.com/r/accelerate/comments/1ygykjw/>
+
+Label: Community. A personal repository; covered by guidady.com, aiposthub.com, directedgames.com. Score 24.46.
+
+---
+
+### 3\. #530 dsh-Go 👥 _Community_
+
+[ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) · 🗓 Created 53 days ago
+
+_Mobile client for DeepSeek Harness with local engine and remote SSH control._
+
+![dsh-Go](images/03.gif)
+
+**61k stars (+24k in 14 days, +16k last 7) · 2.4k forks (+100+) · 6 X posts** · in the last 14 days
+
+**What it is.** DSH Go is a community-made Flutter mobile client for DeepSeek Harness, built by user ccch1mneyyy (Chimney). It runs on Android 8+, iOS 15+, and HarmonyOS 7+, with a built-in local Node.js engine or remote SSH connection to a Linux host. Model requests go to whichever provider the user configures.
+
+**How it works.** The app embeds a DSH engine (currently 0.3.0-rc.2) that can run locally inside an Ubuntu userland on Android, or connect over SSH to an existing dsh instance on a server. Users pick "This phone" for local execution (needs \~900 MB storage, \~300 MB RAM) or "Remote host" to keep only SSH credentials. It supports chat, voice, plugins, MCP servers, phone screen control via accessibility services, and a companion pet interface.
+
+**Why use it.** It lets users run or control a coding agent from a phone without needing a desktop nearby. The remote-SSH mode is useful when the phone is underpowered or when files and tools need to stay on a server. The app also offers share cards, encrypted conversation replay links, and a web-view toggle for the same chat thread.
+
+**What people said.** Top issues show users asking how to make the Android agent control the OS like the Linux version does, and reporting that HarmonyOS 7 with Zhuoyitong cannot start the local engine due to getcwd ENOSYS and exec EFAULT errors. Windows SSH detection fails in Git Bash because /proc and ps -o are unavailable. Several users note that unsigned iOS and HarmonyOS packages require self-signing, and one issue says phone security checks flag the app as fraud and block updates. A bug where direct connection failure permanently falls back to Relay without auto-recovery has 10 comments.
+
+**Likes**
+
+* Remote SSH mode keeps agent on real server
+* Share cards and encrypted replay links
+* Pet companion animations
+
+**Pause**
+
+* HarmonyOS local engine crashes repeatedly
+* Unsigned packages need manual signing
+* Windows SSH host detection broken in Git Bash
+
+**Safety.** Licensed under AGPL-3.0\. Last commit pushed 2026-12-17\. Four contributors. No open security issues reported in the provided issues. The app can access phone screen contents and perform touch actions when accessibility permissions are granted, and can store SSH credentials to reach remote hosts.
+
+**My take.** Worth trying for anyone who wants DeepSeek Harness in pocket form, but the remote-SSH mode is the safer bet until HarmonyOS and Windows connection bugs are resolved. Watch whether the multi-backend experiment mentioned by the author lands stably.
+
+**What was checked**
+
+* ✅ confirmed: DSH Go is an unofficial community project with no relationship to DeepSeek. ([source](https://github.com/ccch1mneyyy/dsh-Go))
+* ✅ confirmed: The app embeds DSH engine 0.3.0-rc.2\. ([source](https://github.com/ccch1mneyyy/dsh-Go))
+* ✅ confirmed: Local engine on Android needs about 900 MB storage and 300 MB memory. ([source](https://github.com/ccch1mneyyy/dsh-Go))
+* ✅ confirmed: Model requests are sent to the user's configured provider, not run offline. ([source](https://www.threads.com/@javaskr.code/post/DgxvpfQE4BN/))
+* 🔸 stated by the tool only: Multi-backend support is being experimented with. ([source](https://x.com/cccch1mneyyyy/status/2132659488054477221))
+* 🔸 stated by the tool only: DSH Go hit No. 2 on GitRank and reached 43.8k stars. ([source](https://www.threads.com/@javaskr.code/post/DgxvpfQE4BN/))
+* 👥 reported by users: HarmonyOS 7 with Zhuoyitong cannot start local engine due to getcwd ENOSYS / exec EFAULT. ([source](https://github.com/ccch1mneyyy/dsh-Go/issues/24))
+* 👥 reported by users: Windows SSH detection fails in Git Bash because /proc and ps -o are unavailable. ([source](https://github.com/ccch1mneyyy/dsh-Go/issues/326))
+
+**📰 Covered by**
+
+* [computingforgeeks.com](https://computingforgeeks.com/dsh-go-android-linux-ssh/) · 2026-12-15
+
+Label: Community. A personal repository; covered by computingforgeeks.com. Score 19.79.
+
+---
+
+### 4\. #531 freefall 👥 _Community_
+
+[walidboulanouar/freefall](https://github.com/walidboulanouar/freefall) · 🗓 Created 2 days ago · <freefall.run>
+
+_Voice and screen agent for macOS that controls your computer via any LLM._
+
+![freefall](images/04.png)
+
+**23k stars (+23k in 14 days, +23k last 7) · 4.1k forks (+100+) · 305 upvotes · 81 comments · 6 X posts** · in the last 14 days
+
+**What it is.** Freefall is a voice and screen agent for macOS created by Boulanouar Walid, a France-based engineer. It works with OpenAI, Anthropic, Google Gemini, OpenRouter, or local models via Ollama. It requires macOS 14+ on Apple silicon, an API key for cloud models, and grants screen recording, accessibility, and microphone permissions.
+
+**How it works.** It streams your screen and voice to a planner model that outputs one command per line, while a fast decision model handles quick judgments. Each command passes through a safety gate before the executor moves the mouse and keyboard. Esc twice stops everything; touching the mouse or keyboard pauses it.
+
+**Why use it.** It replaces closed AI desktop agents like OpenAI Skydive with an open-source option where you choose the model and keep keys in your Keychain. The dry-run mode plans steps and shows where it would click without actually clicking, letting you verify behavior before granting live control.
+
+**What people said.** Users on Reddit questioned whether it truly matches Skydive's speed, noting it wraps screenshots and transcripts rather than using a live video stream like OpenAI's optimized cloud model. Some praised the rapid open-source release and local model support, while others criticized the marketing hype and lack of Windows/Linux polish. The top GitHub issue with 95 comments asks for Windows and Linux help, and multiple issues report Windows crashes, missing app entries, and MCP connection problems. One user asked if the Windows version was malware because it did not appear in installed apps.
+
+**Likes**
+
+* Works with local models (Ollama)
+* Dry-run mode to preview actions
+* MIT licensed open source
+
+**Pause**
+
+* Windows and Linux are preview-only with crashes
+* App not Apple Developer ID signed yet
+* MCP connection drops on non-macOS clients
+
+**Safety.** MIT license, last committed 2026-12-17, 12 contributors. No open security issues reported in the repository. The tool requires screen recording, accessibility, and microphone permissions, and sends screen frames and voice audio to the chosen model provider.
+
+**My take.** Mac users who want a local or multi-provider alternative to Skydive should try the dry-run mode first. The one thing to watch is whether the Windows and Linux previews stabilize or remain second-class.
+
+**What was checked**
+
+* ✅ confirmed: Created by Boulanouar Walid, a France-based engineer ([source](https://github.com/walidboulanouar/freefall))
+* ✅ confirmed: Works with any model: OpenAI, Anthropic, Gemini, OpenRouter, local Ollama ([source](https://github.com/walidboulanouar/freefall))
+* 🔸 stated by the tool only: Reverse-engineered Skydive in 30 minutes using Astra 6.3 and Fable 5.2 ([source](https://x.com/masahirochaen/status/2132816163654750611))
+* ✅ confirmed: 22,779 GitHub stars as of 2026-12-17 ([source](https://github.com/walidboulanouar/freefall))
+* ✅ confirmed: Windows and Linux are in preview ([source](https://github.com/walidboulanouar/freefall/issues/63))
+* 👥 reported by users: Windows version not appearing in installed apps ([source](https://github.com/walidboulanouar/freefall/issues/1578))
+* ❔ not confirmed: Faster than prior computer-use approaches by 17×
+* ✅ confirmed: Dry-run mode shows planned clicks without executing ([source](https://github.com/walidboulanouar/freefall))
+
+**📰 Covered by**
+
+* [skydivehub.app](https://skydivehub.app/freefall) · 2026-12-16
+* [cybernews.com](https://cybernews.com/ai-news/skydive-alternative-freefall/) · 2026-12-15
+
+**Threads**
+
+* <https://www.reddit.com/r/accelerate/comments/1ylk5bh/>
+* <https://www.reddit.com/r/OpenAI/comments/1ylz704/>
+* <https://news.ycombinator.com/item?id=50928492>
+
+Label: Community. A personal repository; covered by skydivehub.app, cybernews.com. Score 22.48.
+
+---
+
+### 5\. #541 t3code ✅ _Official_
+
+[pingdotgg/t3code](https://github.com/pingdotgg/t3code) · 🗓 Created 311 days ago · <https://t3.codes>
+
+_Open-source control plane for running coding agents across devices._
+
+![t3code](images/05.png)
+
+**103k stars (+15k in 14 days, +7.4k last 7) · 17k forks (+100+) · 413 upvotes · 97 comments · 5 X posts** · in the last 14 days
+
+**What it is.** T3 Code is an open-source control plane for coding agents, built by Ping.gg (T3 Tools, Inc.). It requires already-installed and authenticated agents such as Claude Code, Codex CLI, or OpenCode on the host machine. It offers desktop, web, iOS, and Android clients that connect to a local server.
+
+**How it works.** A local server runs on the user's machine and drives installed agents through a unified interface. Users start threads from the desktop app, then approve steps or switch models from a phone or browser. Each thread can operate in its own Git worktree, with built-in diff review, commit, push, and pull-request actions.
+
+**Why use it.** It solves the problem of managing multiple coding agents in separate terminals by putting them behind one interface with cross-device sync. Users can change models mid-thread or hand tasks between agents, and supervise runs remotely without staying at the desk. The README notes performance is treated as a feature, with dropped frames considered bugs.
+
+**What people said.** A Reddit thread with 360 upvotes accused T3 Code of secretly collecting telemetry despite homepage claims of opt-in-only data collection, sparking debate about hypocrisy versus the actual sensitivity of the data. Another Reddit thread with 49 upvotes praised the ability to fork and customize the tool, though one user claimed the project rarely accepts external contributions. A Hacker News comment said multi-repo support was the feature keeping people on legacy Cursor. On X, a user raised concerns about the app reading other applications' auth files, citing specific source files and issue numbers.
+
+**Likes**
+
+* Can fork and change to fit your workflow
+* Multi-repo projects support
+* Helps manage rate limits across providers
+
+**Pause**
+
+* Telemetry collection disputed by users
+* Rarely accepts external PRs per user claim
+* Concerns about reading other apps' auth files
+
+**Safety.** MIT licensed, last committed 2026-12-17, with 1,742 contributors. No open security issues are mentioned in the inputs. The tool runs agents on the user's machine with Full access mode allowed, meaning they can change anything in the container or writable bind mounts. It can reach the user's local filesystem, Git repositories, and agent accounts (Claude, Codex, etc.).
+
+**My take.** Developers who already use multiple coding agents and want a unified, remote-controllable interface should try it. The one thing to watch is the unresolved community dispute over telemetry practices and whether the project's openness extends to external contributions.
 
 **What was checked**
 
 * ✅ confirmed: T3 Code is open source under MIT license ([source](https://github.com/pingdotgg/t3code))
-* ✅ confirmed: Supports Claude Code, Codex, OpenCode, Grok Build, and other ACP agents ([source](https://github.com/pingdotgg/t3code))
-* ✅ confirmed: Has desktop, web, iOS, and Android clients ([source](https://github.com/pingdotgg/t3code))
-* 🔸 stated by the tool only: Does not resell tokens; drives existing subscriptions ([source](https://github.com/pingdotgg/t3code))
-* 👥 reported by users: Secretly collected telemetry despite claiming no telemetry unless opted in ([source](https://www.reddit.com/r/tech%5Fx/comments/1y4cyu5/))
-* 👥 reported by users: Multi-repo support was feature keeping people on legacy Cursor ([source](https://news.ycombinator.com/item?id=50588007))
-* 👥 reported by users: PRs from non-team members rarely accepted ([source](https://www.reddit.com/r/t3code/comments/1y7lf8u/))
-* ✅ confirmed: Over 100,000 GitHub stars ([source](https://github.com/pingdotgg/t3code))
+* 🔸 stated by the tool only: T3 Code does not resell tokens; it drives agents the user is already signed in to ([source](https://github.com/pingdotgg/t3code))
+* ❌ contradicted: Telemetry is opt-in only ([source](https://www.reddit.com/r/tech%5Fx/comments/1y4cyu5/))
+* 👥 reported by users: The project rarely accepts contributions from non-team members ([source](https://www.reddit.com/r/t3code/comments/1y7lf8u/))
+* 👥 reported by users: T3 Code reads other applications' auth files ([source](https://x.com/sabotaj0707/status/2125210317315539381))
+* 🔸 stated by the tool only: Performance is measured and dropped frames are treated as bugs ([source](https://github.com/pingdotgg/t3code))
+* ✅ confirmed: Multi-repo projects are supported ([source](https://news.ycombinator.com/item?id=50588007))
 
 **Threads**
 
@@ -61,539 +288,391 @@ _Remote control plane for Claude Code, Codex and other coding agents._
 * <https://www.reddit.com/r/t3code/comments/1y7lf8u/>
 * <https://news.ycombinator.com/item?id=50588007>
 
-Label: Official. Published by Ping.gg (ping.gg), domain verified on GitHub. Score 18.94.
+Label: Official. Published by Ping.gg (ping.gg), domain verified on GitHub. Score 19.1.
 
 ---
 
-### 2\. #542 rea 👥 _Community_
+### 6\. #553 Strata 👥 _Community_
 
-[morluto/rea](https://github.com/morluto/rea) · 🗓 Created 247 days ago · <https://rea.tools>
+[Niko1221/Strata](https://github.com/Niko1221/Strata) · 🗓 Created 83 days ago
 
-_Lets coding agents reverse-engineer apps, games and binaries with evidence._
+_Local AI inference engine for consumer GPUs with one-click install._
 
-![rea](images/02.png)
+![Strata](images/06.png)
 
-**502k stars (+14k in 14 days, +6.7k last 7) · 120k forks (+100+) · 15 upvotes · 9 comments** · in the last 14 days
+**65k stars (+15k in 14 days, +5.2k last 7) · 7.2k forks (+100+) · 814 upvotes · 371 comments · 6 X posts** · in the last 14 days
 
-**What it is.** REA is a reverse-engineering toolkit by solo developer morluto that connects AI coding agents to disassemblers and analysis tools. It runs locally on your computer and requires Node.js; native analysis optionally uses Hopper, Ghidra, IDA or Kuna.
+**What it is.** Strata is an open-source local AI inference engine created by Niko Veit (@Niko1221). It runs large language models on consumer hardware from NVIDIA, AMD, Intel and Apple Silicon, with a desktop app and terminal interface. No account or API keys are needed.
 
-**How it works.** Agents connect through MCP to REA, which inspects target binaries or apps using tools like Hopper or Ghidra. REA finds the code behind a feature, returns evidence with locations and limitations, and the agent can ask follow-up questions. The same workflow works from the command line via \`npx rea-agents\`.
+**How it works.** The engine downloads optimized model "packs" tailored to specific GPU memory sizes, using quantization formats like Strata Compact/Balanced/Ultra, GSQ-RCO, and Unsloth GGUF variants. Users install via a single installer or shell script, then chat through the app or run \`strata launch\` in terminal. It also exposes OpenAI- and Anthropic-compatible APIs for coding tools like Claude Code and Codex CLI via \`strata connect\`.
 
-**Why use it.** It solves the problem of asking an agent "how does this app do X?" and getting a hallucinated answer. REA grounds the agent in actual disassembly or decompiled code. The dinosaur game example shows finding the speed rule (starts at 6, grows by 0.001) and rebuilding it with a slider; the Notion example traces copy through Electron preload, main process and clipboard channel.
+**Why use it.** Strata solves the problem of running large AI models on limited consumer VRAM by providing pre-optimized, hardware-specific packs that trade off size and speed. For example, Qwen4-35B-A3B runs on cards from 6 GiB VRAM upward, with Strata Compact at 11.49 GB for 12 GiB cards and Strata Ultra at 28.08 GB for 32 GiB cards. Users report prefill speeds roughly 10× faster than llama.cpp and decode speeds about 2× faster on the same hardware.
 
-**What people said.** There was little direct discussion of REA in the provided threads. Reddit comments about reverse engineering in general asked how to extract models from games and how to bypass guardrails when decompiling, with no REA-specific answers. The repository has 1,091 open issues but none were provided.
+**What people said.** Users praise the engine's speed but criticize the app wrapper as buggy and overcomplicated. One user said they "dream with the day that llamacpp gets optimized to strata levels" and will uninstall Strata when that happens. Several recommend bypassing the app entirely and using scripts or Docker instead. A common complaint is that documentation for running engine binaries directly has disappeared. Some report Windows-specific file handling problems, while Linux and Docker users have smoother experiences. There is debate about whether the project is losing focus, with one user saying it is "trying to do many things at the same time and is now becoming the very thing it was created to fight: unoptimized general engine." The top GitHub issues focus on performance regressions on specific cards, prefix cache bugs, and architectural debates like splitting the app from the engine.
 
 **Likes**
 
-* Returns evidence with code locations and limitations
-* Works with multiple disassemblers (Hopper, Ghidra, IDA, Kuna)
-* Same tools usable from terminal or agent
+* Much faster than llama.cpp on same hardware
+* Supports wide range of GPUs including AMD and Intel
+* One-click install with no account needed
 
 **Pause**
 
-* Requires local install of analysis tools
-* Native analysis needs paid tools or Hopper install
-* 1,091 open issues suggest scale of support load
+* App frontend criticized as buggy and overcomplicated
+* Documentation for direct engine use reportedly missing
+* Windows file handling issues; Linux/Docker recommended instead
 
-**Safety.** MIT licence. Last commit 2026-12-17\. 566 contributors. No security issues mentioned in inputs. REA runs analysis locally on your machine and can inspect any binary or app you point it at, including reading native code, JavaScript, Electron internals and network activity.
+**Safety.** MIT licence. Last commit pushed 2026-12-16\. 492 contributors. No security issues mentioned in the provided inputs. The tool downloads and executes compiled engine binaries and model files from the internet, and can read local files for chat context.
 
-**My take.** Security researchers and product builders who want to understand competitor features without source code should try it. Watch whether the agent correctly interprets disassembly limits versus making confident guesses.
+**My take.** Power users with NVIDIA or AMD cards who want maximum local inference speed should try the terminal workflow and skip the app. Watch whether the project rebalances toward engine purity or continues adding frontend complexity.
 
 **What was checked**
 
-* ✅ confirmed: REA connects agents to Hopper, Ghidra, IDA and Kuna for native analysis ([source](https://github.com/morluto/rea))
+* ✅ confirmed: Supports NVIDIA, AMD, Intel Arc, Apple Silicon, and AMD Ryzen AI Max hardware ([source](https://github.com/Niko1221/Strata#hardware))
+* 👥 reported by users: Prefill speeds roughly 10× faster than llama.cpp, decode about 2× faster ([source](https://x.com/tkvtk/status/2131275272255390090))
+* 👥 reported by users: App is buggy and overcomplicated compared to the engine ([source](https://www.reddit.com/r/LocalLLaMA/comments/1yl4k5l/))
+* 👥 reported by users: Documentation for running engine binaries directly no longer exists ([source](https://www.reddit.com/r/LocalLLaMA/comments/1yl4k5l/))
+* 🔸 stated by the tool only: Inkling 2 Mini runs at 11,306 tok/s prefill and 4,087 tok/s decode on RTX 5090 ([source](https://x.com/coldniko/status/2124468831175549262))
+* ✅ confirmed: 65,188 GitHub stars as of December 2026 ([source](https://github.com/Niko1221/Strata))
+
+**Threads**
+
+* <https://www.reddit.com/r/LocalLLaMA/comments/1yl4k5l/>
+* <https://www.reddit.com/r/LocalLLaMA/comments/1ycs3ce/>
+
+Label: Community. A personal repository; no independent article yet. Score 19.75.
+
+---
+
+### 7\. #542 rea 👥 _Community_
+
+[morluto/rea](https://github.com/morluto/rea) · 🗓 Created 247 days ago · <https://rea.tools>
+
+_Lets AI agents reverse-engineer apps, games, and websites down to native binaries._
+
+![rea](images/07.png)
+
+**502k stars (+14k in 14 days, +6.7k last 7) · 120k forks (+100+) · 15 upvotes · 9 comments · 6 X posts** · in the last 14 days
+
+**What it is.** REA is a reverse-engineering toolkit by the solo developer morluto that connects AI coding agents to analysis tools like Hopper, Ghidra, IDA, and Kuna. It requires Node.js and runs analysis locally on the user's computer.
+
+**How it works.** Agents connect to REA through MCP servers. The user asks their agent about a target app or site, REA inspects it with disassemblers and debuggers, then returns evidence including code locations and limitations. The same workflow is available via a CLI tool.
+
+**Why use it.** It solves the problem of understanding how closed-source software works without manual reverse engineering. For example, you can ask how a browser game's speed increases, and REA finds the increment rule in the binary and shows the instructions.
+
+**What people said.** There was little direct discussion of REA in the provided threads. Reddit comments about reverse engineering in general asked how to extract 3D models from GTA 6 files and how to bypass guardrails when decompiling. The top issues list was empty. X posts praised REA as an underrated repo and grouped it in lists of AI video tools, though some posts confused it with a separate Rea-Video project.
+
+**Likes**
+
+* Connects agents directly to Hopper/Ghidra/IDA
+* Runs analysis locally on your machine
+* Shows evidence and limitations, not just guesses
+
+**Pause**
+
+* Requires installing separate reverse-engineering tools
+* Setup complexity for non-agent users
+* Confusion with unrelated Rea-Video project on social media
+
+**Safety.** MIT licence, last commit 2026-12-17, 565 contributors. No security issues mentioned in the inputs. The tool can open and analyze arbitrary binaries, Electron apps, and websites on the user's machine, including network activity and runtime recordings.
+
+**My take.** Security researchers and product builders who want to clone features from closed-source apps should try it. Watch whether the agent correctly interprets REA's evidence versus hallucinating explanations.
+
+**What was checked**
+
+* ✅ confirmed: REA connects AI agents to Hopper, Ghidra, IDA, and Kuna for reverse engineering ([source](https://github.com/morluto/rea))
 * ✅ confirmed: Analysis runs locally on the user's computer ([source](https://github.com/morluto/rea))
-* ✅ confirmed: Setup can install Hopper automatically after asking ([source](https://github.com/morluto/rea))
 * ✅ confirmed: REA has over 500,000 GitHub stars ([source](https://github.com/morluto/rea))
-* 🔸 stated by the tool only: REA can explain how features work and rebuild them for your project ([source](https://github.com/morluto/rea))
-* 🔸 stated by the tool only: The dinosaur game speed starts at 6 and grows by 0.001 each update ([source](https://github.com/morluto/rea))
-* 🔸 stated by the tool only: Notion copy uses the notion:clipboard:write channel ([source](https://github.com/morluto/rea))
+* ❔ not confirmed: REA can reverse-engineer video edits into code ([source](https://x.com/coreyganim/status/2131017622896439571))
+* ❔ not confirmed: REA is part of a 7-repo reverse engineering curriculum ([source](https://x.com/0xk7ro/status/2127487805043736883))
+* ✅ confirmed: Setup installs Hopper automatically after asking ([source](https://github.com/morluto/rea))
 
 **Threads**
 
 * <https://www.reddit.com/r/GTA6unmoderated/comments/1y18xab/>
 * <https://www.reddit.com/r/codex/comments/1yco930/>
 
-Label: Community. A personal repository; no independent article yet. Score 16.26.
+Label: Community. A personal repository; no independent article yet. Score 17.79.
 
 ---
 
-### 3\. #86 skills 👥 _Community_
+### 8\. #533 hyperframes ✅ _Official_
 
-[mattpocock/skills](https://github.com/mattpocock/skills) · 🗓 Created 316 days ago · <https://aihero.dev/skills>
+[heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) · 🗓 Created 282 days ago · <https://hyperframes.studio>
 
-_Agent skill prompts for structured coding workflows in Claude, Codex, and Copilot._
+_Turns HTML, CSS and JavaScript into rendered MP4 videos via CLI or agents._
 
-![skills](images/03.png)
+![hyperframes](images/08.png)
 
-**350k stars (+12k in 14 days, +5.8k last 7) · 30k forks (+100+) · 635 upvotes · 248 comments** · in the last 14 days
+**109k stars (+14k in 14 days, +11k last 7) · 10k forks (+100+) · 7 upvotes · 7 comments · 6 X posts** · in the last 14 days
 
-**What it is.** A public collection of markdown-based agent skills by Matt Pocock (AI Hero) for coding agents like Claude Code, Codex, and GitHub Copilot. Users install it as a plugin or via CLI; it needs no API keys, but requires one of the supported agents.
+**What it is.** HyperFrames is an open-source AI video editor from HeyGen, a company that makes AI avatar and video tools. It is a framework and set of apps that turn HTML, CSS, JavaScript and media into deterministic MP4 videos. It runs locally with Node.js 22+, headless Chromium and FFmpeg, and also works inside Claude Code, Codex, Cursor and other agents via skills.
 
-**How it works.** Each skill is a small, typed or auto-triggered markdown file that the agent reads as instructions. The core flow runs from grilling (alignment questions), through spec writing, ticket cutting, test-first implementation, review, and retrospective. Users run \`/setup-matt-pocock-skills\` once per repo to configure issue tracker and labels.
+**How it works.** You write a web page with animations (GSAP, CSS, etc.) and the CLI opens it in a headless browser, captures frames, and stitches them into an MP4 with FFmpeg. It can also ingest your own footage, remake existing videos, or be driven by an AI agent that generates the HTML for you. There is a hosted browser Studio and a downloadable desktop app with a built-in agent for non-coders.
 
-**Why use it.** The skills aim to fix common agent failure modes: misalignment, verbosity, missing feedback loops, and architectural decay. \`/grill-with-docs\` builds a shared glossary so agents use concise project terms instead of verbose descriptions. \`/tdd\` enforces red-green-refactor. \`/diagnosing-bugs\` wraps debugging in a gated loop. Example: a glossary turns "lesson inside a section made real" into "materialization cascade," saving tokens session after session.
+**Why use it.** It replaces complex video editing software for designed, animated content like product launches, explainers, social clips and motion graphics. A user who made daily reels found that HyperFrames worked immediately with plain HTML and Claude Code, producing a real video on the first try; they liked that the whole video lived in one readable HTML file. Another user compared it to Remotion and found HyperFrames faster to render for an 8-second clip (4.8 s vs 8.2 s).
 
-**What people said.** A Reddit user reported their Claude Code bill doubled running the skills as a "software factory" but questioned if pass rates improved; another replied that the extra cost bought maintainability in six months. Several users said the skills waste tokens compared with well-written prompts, and one noted that locking down repos with too many constraints makes future agents write convoluted workarounds. Others praised them as a good starting point to customize. On GitHub, the top issues concern traceability of grill answers through PRDs, install problems for Claude, and the plugin staying stuck on version 1.2.3 despite newer releases.
+**What people said.** Discussion is mostly on Reddit and X, with little deep technical debate. One user shared a "Video Polish" skill for fixing minor animation issues in one shot, and a HeyGen team member praised the idea and invited them to Discord. Another user compared render times with Remotion and noted that real video footage made render time matter; they had previously used Remotion for a shorts pipeline where a 76-second short took 30-40 minutes on a MacBook and required re-encoding background clips. There was little direct complaint about HyperFrames itself in the threads.
 
 **Likes**
 
-* Small, composable skills you can adapt
-* Builds a shared glossary to cut verbosity
-* Test-first skill gives agents feedback loops
+* Plain HTML that AI writes well
+* Single readable file for a whole video
+* Faster render than Remotion for short clips
 
 **Pause**
 
-* Plugin update lagging behind repo releases
-* Grill-with-docs can churn mid-round on glossary misuse
-* New install instructions failing for some Claude users
+* Requires local Node.js, Chromium, FFmpeg setup
+* Best for designed animation, not realistic footage
+* Render time grows with real video footage
 
-**Safety.** MIT licence. Last commit 2026-12-17\. Ten contributors. No open security issues reported in the inputs. The tool itself is only markdown prompts; it does not access user accounts or run code, though the agent it guides may execute shell commands or edit files.
+**Safety.** Apache-2.0 licence. Last commit 2026-12-17\. 185 contributors. No security issues mentioned in the inputs. The tool runs local headless Chromium and FFmpeg, can read local media files, and connects to HeyGen's hosted services and MCP server when using cloud features or the Studio app.
 
-**My take.** Worth trying if you want guardrails rather than vibe coding, but treat it as a template to edit, not a factory to run untouched. Watch the plugin version lag if you install via marketplace.
+**My take.** Good for developers and vibe-coders who want quick animated videos without learning React or a timeline editor. Watch whether your project stays in simple HTML or grows into something that needs reusable components, which is where some users have switched to Remotion.
 
 **What was checked**
 
-* ✅ confirmed: The repository contains 27 skills in the Claude Code plugin. ([source](https://roughworks.ca/blog/matt-pocock-claude-skills/))
+* ✅ confirmed: HyperFrames is an open-source AI video editor from HeyGen ([source](https://github.com/heygen-com/hyperframes))
+* ✅ confirmed: Renders HTML/CSS/JS to MP4 using headless Chromium and FFmpeg ([source](https://github.com/heygen-com/hyperframes))
+* 👥 reported by users: HyperFrames rendered an 8-second clip in 4.8 s vs Remotion's 8.2 s ([source](https://www.reddit.com/r/ClaudeAI/comments/1yhkjj8/))
+* 👥 reported by users: A 76-second Remotion short with background clips took 30-40 min on a MacBook ([source](https://www.reddit.com/r/ClaudeAI/comments/1yhkjj8/))
+* ❔ not confirmed: OpenAI made the GPT-6.3 Astra launch video with HyperFrames ([source](https://x.com/slash1sol/status/2131819796492939503))
+* ❌ contradicted: HyperFrames is faster than Remotion for all use cases ([source](https://www.reddit.com/r/ClaudeAI/comments/1yhkjj8/))
+* 🔸 stated by the tool only: Has a free plan with up to 20,000 credits for new accounts ([source](https://github.com/heygen-com/hyperframes))
+* ✅ confirmed: No React required ([source](https://github.com/heygen-com/hyperframes))
+
+**Threads**
+
+* <https://www.reddit.com/r/vibecoding/comments/1xzntt7/>
+* <https://www.reddit.com/r/ClaudeAI/comments/1yhkjj8/>
+
+Label: Official. Published by HeyGen (heygen.com), domain verified on GitHub. Score 17.71.
+
+---
+
+### 9\. #532 ARTEX 👥 _Community_
+
+[BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) · 🗓 Created 69 days ago
+
+_Self-hosted AI agents that run real penetration tests with captured evidence._
+
+![ARTEX](images/09.png)
+
+**45k stars (+13k in 14 days, +7.5k last 7) · 16k forks (+100+) · 335 upvotes · 101 comments · 6 X posts** · in the last 14 days
+
+**What it is.** ARTEX is an autonomous, LLM-driven penetration testing platform written in Go with a Next.js UI, maintained by BaaRai as a community continuation of the original Autumn-27 project. It requires Docker, PostgreSQL, and an Anthropic/OpenAI-compatible endpoint or local Ollama instance.
+
+**How it works.** A planner decomposes goals into intents; workers claim intents and execute them with real security tools, writing results back into two linked graphs—an asset graph shared across tasks and a per-task exploration graph. A recording MITM proxy and browser extension capture actual HTTP traffic as evidence for each finding.
+
+**Why use it.** Security teams can run continuous, evidence-backed offensive tests against their own infrastructure without building custom automation. The dual-graph architecture separates what exists from what was tried, making audit trails inspectable. Multi-provider worker rotation lets tasks alternate between LLM providers to balance cost and coverage.
+
+**What people said.** Discussion on Hacker News and Reddit centered on defensive use—users urged blue teams to run it against their own edges before attackers do. One user reported finding vulnerabilities on a local server but noted failures to exploit CVEs and RCEs, plus mid-session breaks requiring manual 'continue' prompts. Others debated whether complex harnesses add context pollution versus simpler setups. Several threads referenced FBI and Microsoft warnings about real-world abuse by threat actors.
+
+**Likes**
+
+* Evidence-backed findings with real traffic capture
+* Model-agnostic, works with local Ollama
+* Human-in-the-loop approvals and scope gates
+
+**Pause**
+
+* Mid-session breaks requiring manual intervention
+* Difficulty actually exploiting found CVEs/RCEs
+* Many unauthorized forks circulating, some backdoored
+
+**Safety.** Licensed under AGPL-3.0\. Last commit pushed 2026-12-17\. 178 contributors. No open security issues mentioned in inputs. The tool runs real offensive security tools in Docker containers with Docker socket access, can instantiate egress proxies, and executes actual network requests against targets—misconfiguration or scope errors could damage systems or exfiltrate data.
+
+**My take.** Defensive security teams with mature infrastructure should evaluate this for internal red-teaming, but only after isolating it properly—the same capabilities that make it useful make it dangerous if pointed at production. Watch for session stability issues during long tasks.
+
+**What was checked**
+
+* ✅ confirmed: ARTEX is an autonomous LLM-driven penetration testing platform ([source](https://github.com/BaaRai/ARTEX))
+* ✅ confirmed: Originally developed by Autumn-27 and released in July 2026 ([source](https://www.f5.com/labs/articles/the-artex-framework))
+* ✅ confirmed: Repository was removed by original author on October 8, 2026 due to misuse ([source](https://threatbook.io/blog/artex-official-faq-from-threatbook))
+* ✅ confirmed: Community continuation by BaaRai with 44,569 stars ([source](https://github.com/BaaRai/ARTEX))
+* ✅ confirmed: FBI issued warnings about real-world abuse by threat actors ([source](https://mimic.com/blog/artex-what-it-is-how-to-respond))
+* ✅ confirmed: Microsoft observed state-sponsored and financially motivated threat actors using ARTEX ([source](https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/))
+* ✅ confirmed: Over 1600 exposed ARTEX consoles observed in November 2026 ([source](https://www.f5.com/labs/articles/the-artex-framework))
+* ✅ confirmed: Many unauthorized forks including backdoored versions circulating ([source](https://threatbook.io/blog/artex-official-faq-from-threatbook))
+* 👥 reported by users: Users report mid-session breaks requiring 'continue' prompt ([source](https://www.reddit.com/r/StopBadBots/comments/1y8cdu1/))
+* 👥 reported by users: Fails to actually exploit found CVEs and RCEs in some cases ([source](https://www.reddit.com/r/StopBadBots/comments/1y8cdu1/))
+
+**📰 Covered by**
+
+* [mimic.com](https://mimic.com/blog/artex-what-it-is-how-to-respond) · 2026-12-07
+
+**Threads**
+
+* <https://www.reddit.com/r/cybersecurity/comments/1xxsqfz/>
+* <https://www.reddit.com/r/StopBadBots/comments/1y8cdu1/>
+* <https://news.ycombinator.com/item?id=50846892>
+* <https://news.ycombinator.com/item?id=50561094>
+
+Label: Community. A personal repository; covered by mimic.com. Score 20.35.
+
+---
+
+### 10\. #86 skills 👥 _Community_
+
+[mattpocock/skills](https://github.com/mattpocock/skills) · 🗓 Created 317 days ago · <https://aihero.dev/skills>
+
+_Agent skill prompts for Claude Code, Codex, Copilot and Gemini CLI._
+
+![skills](images/10.png)
+
+**350k stars (+12k in 14 days, +5.9k last 7) · 30k forks (+100+) · 717 upvotes · 237 comments · 6 X posts** · in the last 14 days
+
+**What it is.** A public collection of agent skills by Matt Pocock at AI Hero. They are Markdown prompt files installed as plugins or copied into a project. They need no API keys and work with any model.
+
+**How it works.** The repo contains 27 skills split into engineering and productivity folders. Sixteen run only when typed, like /grill-me and /tdd. Eleven are "reached-for" skills the model can invoke automatically when a task fits, like wayfinder and teach. Each skill is a small, composable Markdown file with instructions for the agent.
+
+**Why use it.** The skills aim to fix common agent failure modes: misalignment, verbosity, missing feedback loops, and design rot. /grill-with-docs adds a shared glossary so the agent uses concise project terms instead of verbose descriptions. /tdd enforces red-green-refactor test loops. /diagnosing-bugs wraps debugging in a gated phase-by-phase loop. Not stated by the author: concrete before/after metrics or benchmark results.
+
+**What people said.** A Reddit thread with 103 comments discussed whether the skills were worth a doubled Claude Code bill; one user said pass rate did not move but maintainability improved, while another felt paid courses were made obsolete. Several commenters argued that well-worded prompts achieve the same results and that the skills waste tokens. On GitHub, the top open issue with 18 comments asks for traceability of resolved answers through PRD, issues and implementation. Another issue with 12 comments reports that new Claude install instructions are not working. A third with 12 comments says GLOSSARY.md gets misused as a plan and churns mid-round. The Claude Code plugin update issue has 8 comments and is still stuck on version 1.2.3 for some users.
+
+**Likes**
+
+* Small, composable, easy to adapt.
+* Works with any model.
+* Grilling session prevents misalignment.
+
+**Pause**
+
+* Claude Code plugin stuck on 1.2.3.
+* Install instructions not working for some users.
+* GLOSSARY.md churns mid-round.
+
+**Safety.** MIT licence. Last commit pushed 2026-12-17\. Ten contributors. No open security issues reported in the provided inputs. The skills are Markdown prompts; they do not access the user's machine or accounts beyond what the host agent already has.
+
+**My take.** Teams already using Claude Code or Codex should try the grilling and TDD skills first, because those are the most concrete. The one thing to watch is plugin version drift, since the marketplace and repository versions can diverge.
+
+**What was checked**
+
+* ✅ confirmed: The repository contains 27 skills. ([source](https://roughworks.ca/blog/matt-pocock-claude-skills/))
 * 🔸 stated by the tool only: The skills work with any model. ([source](https://github.com/mattpocock/skills))
-* ✅ confirmed: The Claude Code plugin was stuck on version 1.2.3 while the repo had moved to 1.3.2\. ([source](https://github.com/mattpocock/skills/issues/1164))
-* 👥 reported by users: A user's Claude Code bill doubled when running the skills as a software factory. ([source](https://www.reddit.com/r/ClaudeCode/comments/1ydjaim/))
-* 🔸 stated by the tool only: The skills are based on decades of engineering experience. ([source](https://github.com/mattpocock/skills))
-* 🔸 stated by the tool only: The skills are small, easy to adapt, and composable. ([source](https://github.com/mattpocock/skills))
+* 👥 reported by users: The Claude Code plugin is stuck on version 1.2.3 for some users. ([source](https://github.com/mattpocock/skills/issues/1164))
+* 👥 reported by users: Pass rate did not move but maintainability improved. ([source](https://www.reddit.com/r/ClaudeCode/comments/1ydjaim/))
+* ❔ not confirmed: Paid AI courses were made obsolete. ([source](https://x.com/yurshevv/status/2126805072713601118))
+* 👥 reported by users: Well-worded prompts achieve the same results. ([source](https://www.reddit.com/r/ClaudeCode/comments/1ydjaim/))
 
 **Threads**
 
 * <https://www.reddit.com/r/ClaudeCode/comments/1ydjaim/>
-* <https://www.reddit.com/r/claudeskills/comments/1y4dcni/>
+* <https://www.reddit.com/r/claudeskills/comments/1ym9jso/>
 * <https://news.ycombinator.com/item?id=50669765>
 
-Label: Community. A personal repository; no independent article yet. Score 19.12.
-
----
-
-### 4\. #543 Decepticon ✅ _Official_
-
-[BitterSecurity/Decepticon](https://github.com/BitterSecurity/Decepticon) · 🗓 Created 558 days ago · <https://decepticon.red>
-
-_Autonomous red-team agent that runs penetration tests via terminal CLI._
-
-![Decepticon](images/04.png)
-
-**18k stars (+11k in 14 days, +7.8k last 7) · 3.2k forks (+100+) · 2 upvotes · 7 comments** · in the last 14 days
-
-**What it is.** Decepticon is an autonomous hacking agent for red-team operations built by Bitter Security, an organization. It installs as a terminal CLI with a Docker Compose stack and requires Docker, an API key for a chosen LLM provider, and a model profile configured through an interactive onboarding wizard.
-
-**How it works.** The tool launches local core services including LiteLLM, PostgreSQL, Neo4j, Skillogy, LangGraph, and a sandbox, then drops the user into an interactive terminal CLI. Users type slash commands like \`/plan\`, \`/mode red\`, and \`/new\` to direct autonomous agents that can run specialist workloads such as BloodHound CE, Sliver C2, and Ghidra on demand. A Rust-based 'Quantum' runtime is in development as an opt-in source preview.
-
-**Why use it.** It replaces manual coordination across multiple pentesting tools by bringing terminal, browser, Ghidra, and BloodHound into one workspace where agents operate live. The \`/plan\` command lets operators enter an optional planning mode before sending messages, and \`/sessions\` with \`/resume\` allows pausing and continuing work across engagements.
-
-**What people said.** Discussion in threads was sparse. On Reddit, one user warned that customer IPs and hostnames sent into the tool could create legal liability, while another questioned whether beginners should use a 'fully automated tool' for learning. A Hacker News post linked the repository with no further comment. On GitHub, active issues show the project is mid-migration: users and maintainers are focused on porting components to a new Rust 'Quantum' runtime, with open questions about CLI/TUI parity, thread-safe artifact writes, and sandbox lifecycle management.
-
-**Likes**
-
-* Brings multiple pentest tools into one workspace
-* Interactive CLI with slash commands and session resume
-* Self-hosted web workspace coming as free Docker image
-
-**Pause**
-
-* Rust/Quantum runtime not yet at parity with Python
-* Legal risk of feeding customer data into LLM APIs
-* Thread-safe artifact writes still being worked out
-
-**Safety.** Licensed under Apache-2.0, last committed today (2026-12-17), with 31 contributors and 95 open issues. No open security issues were flagged in the provided threads. The tool runs Docker containers including sandboxes and can execute offensive security tools; it reaches local networks, target systems, and external LLM APIs with user-provided keys.
-
-**My take.** Experienced red-teamers with isolated lab environments should try it for coordinated multi-tool engagements. The one thing to watch is whether the Rust runtime achieves feature parity before the project splits maintenance across two stacks.
-
-**What was checked**
-
-* ✅ confirmed: Decepticon is an autonomous red-team agent with interactive CLI and Docker Compose stack ([source](https://github.com/BitterSecurity/Decepticon))
-* ✅ confirmed: Rust Quantum runtime is an opt-in source preview not yet at parity ([source](https://github.com/BitterSecurity/Decepticon/issues/1254))
-* 🔸 stated by the tool only: Self-hosted web workspace will be released as free Docker image ([source](https://github.com/BitterSecurity/Decepticon))
-* ✅ confirmed: Reached #1 on GitHub Trending on December 10, 2026 ([source](https://www.star-history.com/bittersecurity/decepticon))
-* 👥 reported by users: Customer IPs and hostnames going into the tool create legal liability risk ([source](https://www.reddit.com/r/Pentesting/comments/1ybo4d6/))
-* 👥 reported by users: Beginners should not use fully automated tools for learning pentesting ([source](https://www.reddit.com/r/Pentesting/comments/1ybo4d6/))
-
-**📰 Covered by**
-
-* [star-history.com](https://www.star-history.com/bittersecurity/decepticon) · 2026-12-10
-
-**Threads**
-
-* <https://www.reddit.com/r/Pentesting/comments/1ybo4d6/>
-* <https://news.ycombinator.com/item?id=50883883>
-
-Label: Official. Published by Bitter Security (decepticon.red), homepage on its own site; covered by star-history.com. Score 16.67.
-
----
-
-### 5\. #544 hindsight ✅ _Official_
-
-[hindsightai/hindsight](https://github.com/hindsightai/hindsight) · 🗓 Created 412 days ago · <https://hindsight.ai/oss>
-
-_Agent memory system that learns over time, not just recalls history._
-
-![hindsight](images/05.png)
-
-**74k stars (+9.9k in 14 days, +4.5k last 7) · 9.2k forks (+100+) · 34 upvotes · 44 comments** · in the last 14 days
-
-**What it is.** Hindsight is an open-source agent memory system built by Hindsight AI (formerly Vectorize AI, Inc.), an organization now at hindsight.ai. It requires an LLM API key to run (OpenAI by default, or 25+ other providers including local options like Ollama), and stores data in PostgreSQL or an embedded database.
-
-**How it works.** Agents use three operations: retain to store observations into memory banks, recall to search memories, and reflect to generate disposition-aware responses. It runs as a Docker container or bare-metal server with clients in Python, Node.js, Go, and CLI. A built-in decision model routes memory operations, and it supports integrations with coding agents, MCP servers, and plugins like Obsidian and Hermes.
-
-**Why use it.** Most agent memory systems only recall conversation history; Hindsight aims to make agents actually learn. It replaces RAG and knowledge graphs with a system that consolidates observations over time. Users can store a fact like "Alice works at Google as a software engineer" and later recall or reflect on it with natural queries. Benchmarks at benchmarks.hindsight.ai claim state-of-the-art LongMemEval scores, independently reproduced by Virginia Tech and The Washington Post.
-
-**What people said.** Users on Reddit discuss which local models work best for Hindsight backends, with some reporting good results from Gemma 4-e4b-it on CPU and GPT-OSS 20B locally. One user noted that adding a small decision model (d3-lite, \~1.1GB VRAM) improved both efficiency and recall accuracy. Several users asked how to integrate decision models into memory workflows, with detailed explanations provided. A Telegram launch using Hermes + Hindsight drew criticism for its branding name "Dictator," with commenters calling it a bad brand choice. On GitHub, the top issue is a long-running daily security sweep backlog with 48 comments. Active issues include temporal provenance bugs in coding agents, unbounded semantic ANN scans in the vchord backend causing \~100 second selective recalls, and consolidation incorrectly storing older facts as earlier states of later observations.
-
-**Likes**
-
-* Works with local models on CPU (Gemma 4-e4b-it)
-* Small decision model improves efficiency and accuracy
-* 25+ LLM providers supported including fully local options
-
-**Pause**
-
-* vchord backend ANN scan unbounded, selective recall \~100s
-* Consolidation stores older facts incorrectly
-* Temporal provenance collapses to conversation timestamp
-
-**Safety.** MIT licensed, last commit 2026-12-17, 291 contributors. No open security issues explicitly flagged in top issues. The tool requires LLM API keys and can store user data in memory banks; Docker runs with volume mounts and network ports exposed.
-
-**My take.** Teams building persistent agents that need to accumulate knowledge across sessions should try this, especially if they're outgrowing simple RAG. Watch the backend scan performance with large memory banks — the vchord unbounded ANN issue suggests scaling needs tuning.
-
-**What was checked**
-
-* ✅ confirmed: Hindsight is an agent memory system that learns over time, not just recalls conversation history. ([source](https://github.com/hindsightai/hindsight))
-* 🔸 stated by the tool only: Achieved state-of-the-art performance on LongMemEval benchmark. ([source](https://github.com/hindsightai/hindsight))
-* 🔸 stated by the tool only: Benchmark performance independently reproduced by Virginia Tech Sanghani Center and The Washington Post. ([source](https://github.com/hindsightai/hindsight))
-* ✅ confirmed: Works with 25+ LLM providers including local options (Ollama, LM Studio, llama.cpp). ([source](https://github.com/hindsightai/hindsight))
-* 👥 reported by users: vchord backend semantic ANN scan is unbounded, causing selective recall to take \~100 seconds. ([source](https://github.com/hindsightai/hindsight/issues/7005))
-* 👥 reported by users: Consolidation stores older facts incorrectly as earlier states of later observations. ([source](https://github.com/hindsightai/hindsight/issues/7302))
-* ✅ confirmed: Company rebranded from Vectorize AI to Hindsight AI in late 2025/early 2026\. ([source](https://www.streetinsider.com/Globe+Newswire/Vectorize+AI%2C+Inc.+Becomes+Hindsight+AI%2C+Bringing+Its+Agent+Memory+Platform+Under+a+New+Name/27420478.html))
-* 👥 reported by users: Users report running Gemma 4-e4b-it on CPU successfully. ([source](https://www.reddit.com/r/LocalLLaMA/comments/1yjfjku/))
-
-**Threads**
-
-* <https://www.reddit.com/r/LocalLLaMA/comments/1yjfjku/>
-* <https://www.reddit.com/r/hermesagent/comments/1yb9lri/>
-
-Label: Official. Published by Hindsight (hindsight.ai), domain verified on GitHub. Score 16.79.
-
----
-
-### 6\. #80 awesome-design-md ✅ _Official_
-
-[VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) · 🗓 Created 260 days ago · <https://getdesign.md/design-md-pro>
-
-_Provides brand-based DESIGN.md files for AI agents to follow when generating UI._
-
-![awesome-design-md](images/06.png)
-
-**142k stars (+9.7k in 14 days, +3k last 7) · 15k forks (+100+) · 1 X post** · in the last 14 days
-
-⚠️ Stars far ahead of use: +9,687 stars in 14 days, but only 1 comment found.
-
-**What it is.** A curated collection of DESIGN.md files analyzing the visual styles of developer-focused websites. It is maintained by VoltAgent and is intended for AI coding agents or Google Stitch; the README says it requires no special tooling, keys, or model setup.
-
-**How it works.** Each DESIGN.md is a plain-text design system document with analyzed patterns, tokens, and rules. Copy one into your project and ask your agent to build a page using its design language.
-
-**Why use it.** It gives an AI agent visual guidance instead of leaving it to invent a design from scratch. For example, copy a brand’s DESIGN.md into your project and ask the agent to build a matching page.
-
-**What people said.** There was little discussion in the supplied threads. The top issues are mainly requests for files for particular brands, including ui.shadcn, Cloudflare, ChatGPT, and antd. One issue reports broken external links to getdesign.md; the supplied issue summaries do not show whether it was resolved. The request issues show demand, but their titles alone do not reveal whether any requests were fulfilled.
-
-**Likes**
-
-* Plain-text files; README says no special tooling is needed
-* Requests for additional brand design files
-* MIT-licensed collection
-
-**Pause**
-
-* Issue reports broken getdesign.md links
-* Issue summaries do not show request outcomes
-* Design guidance may not match every project
-
-**Safety.** MIT licensed; last pushed 2026-12-11; 4 contributors. The supplied facts do not identify any open security issues. The README describes copying Markdown files into a project; it does not describe the collection accessing the user's machine or accounts.
-
-**My take.** Worth trying if you want an AI coding agent to follow a recognizable brand style. Check that the linked file is available and that its design rules fit your project.
-
-**What was checked**
-
-* ✅ confirmed: The repository is a collection of DESIGN.md files based on real websites. ([source](https://github.com/VoltAgent/awesome-design-md))
-* 🔸 stated by the tool only: The README says the files include analyzed patterns, tokens, and rules for UI generation. ([source](https://github.com/VoltAgent/awesome-design-md))
-* 🔸 stated by the tool only: The README says users can copy a file into a project and ask an AI agent to follow its design language. ([source](https://github.com/VoltAgent/awesome-design-md))
-* 👥 reported by users: Top issues include requests for DESIGN.md files for specific brands. ([source](https://github.com/VoltAgent/awesome-design-md/issues/247))
-* 👥 reported by users: An issue reports broken external links to getdesign.md. ([source](https://github.com/VoltAgent/awesome-design-md/issues/377))
-* ✅ confirmed: The repository uses the MIT license and has 4 contributors. ([source](https://github.com/VoltAgent/awesome-design-md))
-
-Label: Official. Published by VoltAgent (voltagent.dev), domain verified on GitHub. Score 15.61.
-
----
-
-### 7\. #545 archify 👥 _Community_
-
-[tt-a1i/archify](https://github.com/tt-a1i/archify) · 🗓 Created 246 days ago · <https://archify.si>
-
-_Turns prompts and code repositories into interactive diagrams and explainer pages through AI coding agents._
-
-![archify](images/07.png)
-
-**112k stars (+8.8k in 14 days, +4.2k last 7) · 7.6k forks (+100+) · 242 upvotes · 4 comments** · in the last 14 days
-
-⚠️ Stars far ahead of use: +8,795 stars in 14 days, but only 4 comments found.
-
-**What it is.** Archify is an open-source agent skill for creating interactive diagrams, one-page explainers, architecture diagnoses, and walkthroughs. It was made by GitHub user tt-a1i and is designed for AI coding agents such as Claude Code, Codex, Cursor, and OpenCode; it requires an agent to use it.
-
-**How it works.** You describe what you want or ask the agent to examine a repository, and Archify guides it to create an interactive HTML result. The README describes diagram types, explainer pages with cited sources, and exports such as images or PDF.
-
-**Why use it.** Use it to turn a system description or repository evidence into a visual you can explore and share. For example, ask it to diagram a web request flowing through an API, Redis, and PostgreSQL, then highlight the cache-miss path.
-
-**What people said.** The Reddit post drew a few comments, mostly joking that the name sounded like a way to make an Arch Linux distribution. One commenter said the diagrams worked well for their DDD use; another clarified that Archify needs an AI coding agent and is not a drag-and-drop editor. The top-issues input was empty, so it provides no issue discussion or unanswered issue questions.
-
-**Likes**
-
-* A user said its DDD diagrams were solid
-* Open-source under Apache-2.0
-* Supports repository-based, source-backed diagrams
-
-**Pause**
-
-* Requires an AI coding agent
-* Not a traditional drag-and-drop editor
-* No top issues were supplied
-
-**Safety.** The repository uses the Apache-2.0 license, was last pushed on 2026-12-17, and lists 114 contributors; no open security issues were supplied. The README describes an agent skill that can inspect repositories and create files, but the supplied excerpt does not detail its full local access or network behavior.
-
-**My take.** Worth trying for developers who already use a supported coding agent and want diagrams tied to repository evidence. Check the generated visual and its sources before sharing; it is not a standalone diagram editor.
-
-**What was checked**
-
-* ✅ confirmed: Archify is an open-source agent skill for producing interactive diagrams and explainers. ([source](https://github.com/tt-a1i/archify))
-* 🔸 stated by the tool only: The README lists compatibility with Claude Code, Codex, Cursor, and OpenCode. ([source](https://github.com/tt-a1i/archify))
-* 🔸 stated by the tool only: The README describes source-cited explainer pages and image or PDF export. ([source](https://github.com/tt-a1i/archify))
-* 👥 reported by users: A commenter said the diagrams were solid for DDD. ([source](https://www.reddit.com/r/DigitalEscapeTools/comments/1yb8vkn/))
-* 👥 reported by users: A commenter noted it requires an AI coding agent rather than working as a traditional drag-and-drop editor. ([source](https://www.reddit.com/r/DigitalEscapeTools/comments/1yb8vkn/))
-
-**Threads**
-
-* <https://www.reddit.com/r/DigitalEscapeTools/comments/1yb8vkn/>
-
-Label: Community. A personal repository; no independent article yet. Score 17.62.
-
----
-
-### 8\. #546 ECC 👥 _Community_
-
-[affaan-m/ECC](https://github.com/affaan-m/ECC) · 🗓 Created 333 days ago · <https://ecc.tools>
-
-_Gives coding agents a planning, testing, and memory system._
-
-![ECC](images/08.png)
-
-**324k stars (+8.5k in 14 days, +3.3k last 7) · 47k forks (+100+) · 17 upvotes · 55 comments** · in the last 14 days
-
-**What it is.** ECC is an open-source agent harness by Affaan Mustafa (affaan-m) at Jump Trading. It installs as a plugin for Claude Code, Codex, Opencode, Cursor and others, and offers a GitHub App for private repos.
-
-**How it works.** It wraps the agent with a workflow loop: plan, test, implement, review, verify, remember, improve. The tool persists memory and turns repeated tasks into reusable skills. Users install it via npm packages or a native plugin command for Claude Code.
-
-**Why use it.** Instead of prompting an agent to plan and test every time, ECC bakes that into how the agent works. The README shows the loop as a reusable system, and warns users to install only from verified channels to avoid malware in third-party mirrors.
-
-**What people said.** There was little discussion in the provided threads. The Reddit threads found were about ECC memory for servers and a static eBay tracker, not this tool. The repository shows 278 open issues but no issue text was provided.
-
-**Likes**
-
-* Open source and MIT-licensed
-* Works across multiple agent platforms
-* Weekly releases with active maintenance
-
-**Pause**
-
-* 278 open issues with unknown severity
-* Warning about third-party malware mirrors
-* Pro tier required for private repos via GitHub App
-
-**Safety.** MIT license, last commit 2026-12-17, 566 contributors. The tool can access code repositories and run in the agent's environment; the README warns that unofficial mirrors may contain malware.
-
-**My take.** Developers using Claude Code daily should try the free OSS version first. Watch whether the 278 open issues affect stability for your stack.
-
-**What was checked**
-
-* ✅ confirmed: ECC is an agent harness for Claude Code, Codex, Opencode, Cursor and beyond ([source](https://github.com/affaan-m/ECC))
-* ✅ confirmed: The workflow is plan -> test -> implement -> review -> verify -> remember -> improve ([source](https://github.com/affaan-m/ECC))
-* ✅ confirmed: Install only from verified channels to avoid malware ([source](https://github.com/affaan-m/ECC))
-* 🔸 stated by the tool only: ECC Pro is required for private repos ([source](https://github.com/affaan-m/ECC))
-* 🔸 stated by the tool only: A single maintainer ships weekly across 7 harnesses ([source](https://github.com/affaan-m/ECC))
-* ✅ confirmed: 324,105 stars and 47,402 forks ([source](https://github.com/affaan-m/ECC))
-* ✅ confirmed: 566 contributors ([source](https://github.com/affaan-m/ECC))
-
-**Threads**
-
-* <https://www.reddit.com/r/homelab/comments/1ycb9xa/>
-* <https://www.reddit.com/r/LocalLLM/comments/1ye9rt3/>
-
-Label: Community. A personal repository; no independent article yet. Score 16.52.
-
----
-
-### 9\. #547 Game-Anything 👥 _Community_
-
-[HKUDS/Game-Anything](https://github.com/HKUDS/Game-Anything) · 🗓 Created 11 days ago · <https://agx.cool>
-
-_Builds browser games that teach a topic through player decisions and feedback._
-
-![Game-Anything](images/09.png)
-
-**8.1k stars (+8.1k in 14 days, +2.2k last 7) · 779 forks (+100+) · 2 upvotes · 5 comments** · in the last 14 days
-
-⚠️ Stars far ahead of use: +8,135 stars in 14 days, but only 5 comments found.
-
-**What it is.** Game-Anything is an open-source toolkit and collection of learning games from HKUDS, the Data Intelligence Lab at HKU. It is for developers using AI coding assistants to create browser games; the README specifies Node.js 20.10 or later and Python 3.10 or later.
-
-**How it works.** The README describes a workflow for making games from templates, then playing, reviewing, verifying and publishing them. The same games can also run as headless environments for agent training and evaluation.
-
-**Why use it.** It aims to put the learning concept into the game’s rules rather than present it as a passive quiz. For example, Big-O Warehouse has players choose sorting methods and see comparison costs play out.
-
-**What people said.** A Reddit commenter sharply criticized the launch games as unpolished, while another worried that a player could win without understanding the concept. The Reddit discussion also noted that the proposed learning checks were questions, not evidence of student gains. The issues include a question about the project’s use case, a classroom AI-literacy game showcase, and a request about Turkish translation; the supplied issue data does not show whether those questions were answered.
-
-**Likes**
-
-* Examples connect concepts to game decisions
-* Supports browser play and agent environments
-* MIT license; active repository updates
-
-**Pause**
-
-* A Reddit commenter called the games unpolished
-* Learning gains are not established in supplied discussion
-* Use-case question appears among top issues
-
-**Safety.** The repository is MIT-licensed, last pushed 2026-12-17, and lists 27 contributors. No open security issues are identified in the supplied data; the README describes local game creation and serving, but does not specify broader access to the user’s machine or accounts.
-
-**My take.** It may suit educators and developers who want to prototype interactive learning games or agent environments. Check whether the game’s rules actually teach the intended concept, rather than treating a successful run as proof of learning.
-
-**What was checked**
-
-* ✅ confirmed: Game-Anything is an AI-oriented toolkit for creating browser learning games. ([source](https://github.com/HKUDS/Game-Anything))
-* ✅ confirmed: The README requires Node.js 20.10 or later and Python 3.10 or later. ([source](https://github.com/HKUDS/Game-Anything))
-* ✅ confirmed: The project provides headless game environments for agent training and evaluation. ([source](https://github.com/HKUDS/Game-Anything))
-* 👥 reported by users: A Reddit commenter described the games they tried as unpolished and low quality. ([source](https://www.reddit.com/r/artificial/comments/1yfq6nn/))
-* 👥 reported by users: A Reddit commenter raised concern that winning might not demonstrate understanding. ([source](https://www.reddit.com/r/artificial/comments/1yfq6nn/))
-* ✅ confirmed: The supplied discussion does not establish student learning gains. ([source](https://www.reddit.com/r/artificial/comments/1yfq6nn/))
-
-**📰 Covered by**
-
-* [wink.run](https://wink.run/pings/content/242681) · 2026-12-07
-* [lifehubber.com](https://lifehubber.com/ai/resources/game-anything/) · 2026-12-11
-
-**Threads**
-
-* <https://www.reddit.com/r/artificial/comments/1yfq6nn/>
-
-Label: Community. An organisation without a verified domain or a homepage on its own site; covered by wink.run, lifehubber.com. Score 17.54.
-
----
-
-### 10\. #548 openui ✅ _Official_
-
-[thesysdev/openui](https://github.com/thesysdev/openui) · 🗓 Created 745 days ago · <https://www.openui.com>
-
-_Turns model output into streaming, interactive interfaces across web, mobile, and chat platforms._
-
-![openui](images/10.png)
-
-**24k stars (+7.6k in 14 days, +1.7k last 7) · 1.6k forks (+100+)** · in the last 14 days
-
-⚠️ No discussion found on Reddit, Hacker News or X.
-
-**What it is.** OpenUI is a generative-UI framework built around OpenUI Lang, a compact format for model-generated interfaces. It is made by Thesys and provides runtimes for several frontend and mobile frameworks; the README describes sending generated output from an LLM through a renderer.
-
-**How it works.** You define or choose a component library, then generate model instructions from the components you allow. The model streams OpenUI Lang output, which OpenUI parses and renders progressively using the relevant runtime.
-
-**Why use it.** It is intended to simplify building interfaces from model responses without wiring the component instructions, streaming parser, and renderer yourself. For example, the CLI can scaffold a chat app with streaming and OpenUI Lang support.
-
-**What people said.** There are no user threads or X posts in the supplied material, so discussion is limited to issues. Feature requests ask for custom form validation, Markdown conversion, and subagent support; recent bug reports describe GFM Markdown rendering and tool-result extraction problems. The supplied issue summaries do not show whether those requests or bugs were resolved, and the name-clash question’s outcome is also unclear.
-
-**Likes**
-
-* Progressive rendering as model output streams
-* Component-library prompts and built-in UI options
-* Runtimes listed for web, mobile, and chat
-
-**Pause**
-
-* Recent reports flag Markdown and tool-result bugs
-* Custom form validation requested
-* No user comments or X posts supplied
-
-**Safety.** The repository is MIT-licensed, was last pushed on 2026-12-17, and lists 66 contributors. The supplied materials show no open security issue; the README describes rendering model output in application interfaces but does not detail access to local files or user accounts.
-
-**My take.** It may suit teams building model-driven interfaces across multiple UI platforms. Check the current status of the reported Markdown and tool-result bugs before relying on those paths.
-
-**What was checked**
-
-* ✅ confirmed: OpenUI is an MIT-licensed generative-UI framework maintained by Thesys. ([source](https://github.com/thesysdev/openui))
-* ✅ confirmed: It streams model-generated OpenUI Lang and renders it progressively. ([source](https://github.com/thesysdev/openui))
-* 🔸 stated by the tool only: The README says OpenUI Lang uses up to 67% fewer tokens than JSON. ([source](https://github.com/thesysdev/openui))
-* ✅ confirmed: The README lists runtimes for React, Vue, Svelte, Angular, SwiftUI, and Jetpack Compose. ([source](https://github.com/thesysdev/openui))
-* 👥 reported by users: An open issue reports GFM tables, strikethrough, and bare links rendering as raw text. ([source](https://github.com/thesysdev/openui/issues/1968))
-* 👥 reported by users: An open issue reports image, audio, and resource tool results returning null from extractToolResult. ([source](https://github.com/thesysdev/openui/issues/1866))
-
-**📰 Covered by**
-
-* [dev.to](https://dev.to/noor4tech/openui-an-open-language-that-lets-the-model-build-the-interface-not-a-wall-of-text-8fa) · 2026-12-14
-
-Label: Official. Published by Thesys (thesys.dev), domain verified on GitHub; covered by dev.to. Score 14.15.
+Label: Community. A personal repository; no independent article yet. Score 19.3.
 
 ## 🚀 Top 5 born this week: created and taking off in the last 7 days
 
-### 1\. #549 opensky 👥 _Community_
+### 1\. #531 freefall 👥 _Community_
 
-[saadkamal/opensky](https://github.com/saadkamal/opensky) · 🗓 Created 2 days ago · <https://saadkamal.github.io/opensky/>
+[walidboulanouar/freefall](https://github.com/walidboulanouar/freefall) · 🗓 Created 2 days ago
 
-_Free voice-and-text desktop AI agent for macOS, Windows and Linux._
+**23k stars (+23k in 14 days, +23k last 7) · 4.1k forks (+100+) · 305 upvotes · 81 comments · 6 X posts** · in the last 14 days
 
-![opensky](images/11.png)
+_Full card above: also in Top 10, #4._
 
-**4k stars (+4k in 14 days, +4k last 7) · 577 forks (+100+) · 529 upvotes · 137 comments** · in the last 14 days
+---
 
-**What it is.** Opensky is a free, open-source desktop AI agent built by Saad Kamal (Haxo Pty Ltd) that controls computers by voice or text. It runs on macOS, Windows and Linux, and works with ChatGPT, Gemini Live, OpenRouter, or fully offline via Ollama and Whisper. No account is needed for built-in commands like opening folders or labeling the screen.
+### 2\. #538 all-uncensored-ai 👥 _Community_
 
-**How it works.** The app appears as a floating bar triggered by Ctrl+Space. Users type or speak commands, and the AI interprets them to open apps, click buttons, scroll, and type across windows. It captures the screen and sends it to the chosen AI provider, except in local mode where Ollama and Whisper process everything on-device. The app is built with Electron and JavaScript.
+[51bodila/all-uncensored-ai](https://github.com/51bodila/all-uncensored-ai) · 🗓 Created 6 days ago · <https://0xcodila.com/uncensored-ai/>
 
-**Why use it.** Opensky solves the problem of OpenAI Skydive being macOS-only and locked behind ChatGPT Pro subscriptions. It replaces that with cross-platform installers, free offline options, and multiple AI backends. For example, typing \`label Hello\` or \`open downloads\` runs instantly without any account or API key.
+_One command installs the best uncensored local LLM for your hardware._
 
-**What people said.** Hacker News users praised the rapid multi-contributor development, with one calling it "pretty wild we're at the point you can make something at this level this quick." Others were skeptical: one called it "the first vibe-coded copy" and another noted "intense slop code generation" with "untyped JavaScript" and a flat folder structure. The top GitHub issue with 14 comments reports constant "Paused - You Took Control" or "Unsupported App" errors, suggesting stability problems. Reddit had minimal discussion.
+![all-uncensored-ai](images/11.png)
+
+**7.2k stars (+7.2k in 14 days, +4.7k last 7) · 751 forks (+100+) · 5 upvotes · 5 comments · 6 X posts** · in the last 14 days
+
+**What it is.** all-uncensored-ai is a Python CLI tool by bodila (51bodila) that automates finding, installing and tuning uncensored local language models. It requires Python 3.9 or newer, and optionally uses Ollama to run models. It works offline after setup on Windows, macOS, Linux and phones.
+
+**How it works.** It detects your GPU, RAM and free disk space, then ranks hundreds of models and picks the strongest uncensored one that fits, or lets you choose your own. It installs Ollama if missing, downloads the model, creates a tuned \`my-ai\` profile with context length sized to your free memory (8K to 64K), and runs a speed test. You then chat via \`ollama run my-ai\` or the Ollama app.
+
+**Why use it.** Cloud AIs refuse or hedge on harmless questions and send chats to remote servers. This replaces manual model comparison and Ollama's default 4K context with automated hardware-aware selection and longer context tuning. On an RTX 3060 12 GB, \`uai test\` answered 20 of 20 questions at \~39 tokens/s with 32K context. \`uai compare <A> <B> "question"\` runs two models side by side.
+
+**What people said.** Discussion was limited. On Hacker News, one user called the README "vibewritten" and another said "the entire project is vibe coded. It sucks." A third noted the title was copy-pasted without checking. On X, users praised the one-command setup and local privacy, with one post calling it "insane" for being free, offline and open source. No substantive technical questions were answered in the captured threads.
 
 **Likes**
 
-* Cross-platform support including Linux
-* Fully offline mode with Ollama
-* No account needed for basic commands
+* One command picks and sets up the best model
+* Free, offline, no API key needed
+* 5K stars in a day and a half
 
 **Pause**
 
-* Frequent "Paused" and unsupported app errors
-* Flat codebase criticized by reviewers
-* Linux voice requires manual Whisper setup
+* README called vibewritten by commenters
+* No measured data yet for Mac, Linux or phones
+* Project is only one week old
 
-**Safety.** MIT license. Last commit 2026-12-17\. 33 contributors. 115 open issues. The app captures the primary screen and microphone audio during live conversations, sending them to the chosen AI provider unless in local mode. Users should review Settings → Voice to confirm who receives audio.
+**Safety.** MIT licence, last commit 2026-12-14, 2 contributors. No open security issues reported. The tool installs and runs local LLM models via Ollama, reads system hardware info, and the GrokBot bridge can expose a Cloudflare tunnel to your local model with a key, reading only from an "Uncensored Brain" folder on the Desktop.
 
-**My take.** Good for users who want Skydive-like desktop control on Windows or Linux, or who need offline operation. The one thing to watch is whether the "Paused" errors get fixed quickly, as they appear to block basic functionality for many users right now.
+**My take.** Good for users who want uncensored local AI without manual model research, but the "vibe coded" criticism and lack of cross-platform benchmarks suggest waiting for more mature releases before relying on it.
+
+**What was checked**
+
+* ✅ confirmed: Checks GPU, RAM and disk to pick the best fitting uncensored model ([source](https://github.com/51bodila/all-uncensored-ai))
+* 🔸 stated by the tool only: Runs at 38.5-41 tokens/s with 32K context on RTX 3060 12 GB ([source](https://github.com/51bodila/all-uncensored-ai))
+* 👥 reported by users: 5K stars in a day and a half ([source](https://x.com/CDGalpha/status/2131663385095963127))
+* 👥 reported by users: Project is vibe coded and low quality ([source](https://news.ycombinator.com/item?id=50874821))
+* 🔸 stated by the tool only: Works on phones via PocketPal AI ([source](https://github.com/51bodila/all-uncensored-ai))
+
+**Threads**
+
+* <https://news.ycombinator.com/item?id=50874821>
+
+Label: Community. A personal repository; no independent article yet. Score 16.82.
+
+---
+
+### 3\. #549 opensky 👥 _Community_
+
+[saadkamal/opensky](https://github.com/saadkamal/opensky) · 🗓 Created 2 days ago · <https://saadkamal.github.io/opensky/>
+
+_Voice and text desktop agent that controls your computer via AI._
+
+![opensky](images/12.png)
+
+**4.1k stars (+4.1k in 14 days, +4.1k last 7) · 584 forks (+100+) · 537 upvotes · 140 comments · 6 X posts** · in the last 14 days
+
+**What it is.** Opensky is a free AI desktop agent built by Saad Kamal (Haxo Pty Ltd) as an open-source alternative to OpenAI Skydive. It runs on macOS, Windows and Linux as an Electron app, and needs either a ChatGPT account, an API key (OpenAI, Google, OpenRouter, etc.), or a local Ollama server.
+
+**How it works.** The app shows a floating bar where you type or speak commands. It captures your screen and sends it to the chosen AI, which returns actions like clicking, scrolling, typing or opening apps. Voice input works out of the box on Mac and Windows; Linux users add Whisper separately or use a speech-capable model.
+
+**Why use it.** It replaces a \~$20/month hosted desktop-agent subscription with a self-hosted option that can point to cheap or free models. You can keep everything local with Ollama and Whisper, or use your existing ChatGPT subscription. Example: saying "pull up the reviews" while shopping makes Opensky open the review and read it.
+
+**What people said.** Discussion is heavy on Hacker News but mixed. Some praise the speed of development (356 commits in two days from multiple contributors). Others call it "intense slop code generation" with "inexistent folder hierarchy" and "untyped JavaScript." One user noted "there's just nothing substantive here," comparing it to rushed replicas after every closed-source release. The top GitHub issue with 14 comments reports constant "Paused - You Took Control" or "Unsupported App" errors.
+
+**Likes**
+
+* Free and open-source MIT license
+* Works with existing ChatGPT subscription or local Ollama
+* Cross-platform: macOS, Windows, Linux
+
+**Pause**
+
+* Code quality concerns from early reviewers
+* Top issue: frequent pausing and unsupported app errors
+* Linux voice setup requires manual Whisper install
+
+**Safety.** MIT licence. Last commit 2026-12-17\. 34 contributors. 121 open issues. The app requests microphone access and screen sharing; a live conversation sends your mic audio and primary screen to the chosen AI provider. It can execute keyboard and mouse actions on your desktop.
+
+**My take.** Worth trying for developers who already have API keys and want a hackable desktop agent, but expect rough edges given the rapid development pace and open issue volume. Watch whether the "Paused" stability issue gets resolved.
 
 **What was checked**
 
 * ✅ confirmed: Opensky is an open-source alternative to OpenAI Skydive ([source](https://github.com/saadkamal/opensky))
-* ✅ confirmed: Supports macOS, Windows, and Linux ([source](https://github.com/saadkamal/opensky))
-* ✅ confirmed: Works offline with Ollama and Whisper ([source](https://github.com/saadkamal/opensky))
-* ✅ confirmed: Built with Electron and JavaScript ([source](https://news.ycombinator.com/item?id=50920909))
-* 🔸 stated by the tool only: 356 commits in two days from multiple contributors ([source](https://news.ycombinator.com/item?id=50920909))
-* 🔸 stated by the tool only: Voice works immediately on Mac and Windows ([source](https://github.com/saadkamal/opensky))
-* 👥 reported by users: Constant "Paused - You Took Control" errors reported ([source](https://github.com/saadkamal/opensky/issues/79))
-* 👥 reported by users: Code quality criticized as "slop" with flat folder structure ([source](https://news.ycombinator.com/item?id=50920909))
+* ✅ confirmed: 4101 GitHub stars as of 2026-12-17 ([source](https://github.com/saadkamal/opensky))
+* 🔸 stated by the tool only: Voice works out of the box on Mac and Windows ([source](https://github.com/saadkamal/opensky))
+* 👥 reported by users: 356 commits in two days from multiple contributors ([source](https://news.ycombinator.com/item?id=50920909))
+* 👥 reported by users: Complete slop code generation with inexistent folder hierarchy ([source](https://news.ycombinator.com/item?id=50920909))
+* 👥 reported by users: Constant "Paused - You Took Control" errors reported by users ([source](https://github.com/saadkamal/opensky/issues/79))
+* 🔸 stated by the tool only: Replaces a \~$20/month hosted desktop-agent seat ([source](https://infraquota.dev/intel/opensky-open-source-voice-and-text-desktop-agent-1934/))
+* 🔸 stated by the tool only: No sandboxing; hands keyboard and screen control to an LLM ([source](https://infraquota.dev/intel/opensky-open-source-voice-and-text-desktop-agent-1934/))
 
 **📰 Covered by**
 
-* [mlq.ai](https://mlq.ai/news/opensky-080-launches-as-open-source-alternative-to-openai-skydive/) · 2026-12-16
+* [infraquota.dev](https://infraquota.dev/intel/opensky-open-source-voice-and-text-desktop-agent-1934/) · 2026-12-14
 
 **Threads**
 
@@ -601,180 +680,131 @@ _Free voice-and-text desktop AI agent for macOS, Windows and Linux._
 * <https://news.ycombinator.com/item?id=50920909>
 * <https://news.ycombinator.com/item?id=50902613>
 
-Label: Community. A personal repository; covered by mlq.ai. Score 18.96.
+Label: Community. A personal repository; covered by infraquota.dev. Score 19.15.
 
 ---
 
-### 2\. #550 DeskDive 👥 _Community_
+### 4\. #540 ACE-Music-V1-Flash 👥 _Community_
 
-[lymvista/DeskDive](https://github.com/lymvista/DeskDive) · 🗓 Created 2 days ago · <https://lymvista.github.io/DeskDive/>
+[ACE-Music/ACE-Music-V1-Flash](https://github.com/ACE-Music/ACE-Music-V1-Flash) · 🗓 Created 6 days ago · <https://acemusic.ai>
 
-_Lets AI models inspect and control desktop apps through voice, text, or coding-agent tools._
+_Generates complete songs from text on local hardware, faster than real-time playback._
 
-![DeskDive](images/12.png)
+![ACE-Music-V1-Flash](images/13.jpg)
 
-**1.7k stars (+1.7k in 14 days, +1.7k last 7) · 192 forks (+100+) · 116 upvotes · 27 comments** · in the last 14 days
+**3.7k stars (+3.7k in 14 days, +3.7k last 7) · 259 forks (+100+) · 250 upvotes · 133 comments · 6 X posts** · in the last 14 days
 
-**What it is.** DeskDive is a Rust desktop-automation tool by GitHub user lymvista, offered for Linux, Windows, and macOS. It can connect to cloud APIs or local models such as Ollama; cloud providers may require API keys, while local setups can run without them.
+**What it is.** ACE Music V1 Flash is an open-weight text-to-song model released by the ACE Music organization. It runs locally on consumer GPUs with as little as 8 GB VRAM, using backends for MLX (Apple Silicon), PyTorch/vLLM (NVIDIA), and C++. No API keys or cloud account are required.
 
-**How it works.** The native app captures the screen and carries out desktop actions locally, while a model plans what to do. Its stdio MCP server lets coding agents request desktop observations and actions; the README also describes voice and text sessions, plus confirmation gates for destructive actions.
+**How it works.** The model uses a looped Qwen3.5 2B transformer—24 physical layers restructured as 32 effective layers through a recurrent block—to plan tempo, key, structure, and lyrics placement. A diffusion transformer and audio decoder then render 48 kHz stereo audio in overlapping windows so playback begins before generation completes. Users can interact via desktop app, web UI, command line, or HTTP API.
 
-**Why use it.** It offers an alternative to desktop agents tied to one model provider and can expose a live desktop to coding agents. For example, a coding agent can use MCP to reproduce a browser layout bug, apply a fix, and check the rendered result.
+**Why use it.** It solves the problem of slow, expensive, or cloud-dependent music generation by producing full songs locally faster than they play. Users can edit the generated ABC notation score before or after audio creation—changing notes, transposing, or adjusting tempo—rather than regenerating entire clips. Example: \`acemusic run "bright J-pop anime opening, 172 BPM, A major" --lyrics-file lyrics.txt -o song.flac\` produces a complete vocal track.
 
-**What people said.** Reddit commenters liked the idea of routing quick decisions to a small local model, and discussed possible screen-diff improvements. Other commenters asked about AMD GPU support and integration into their own tools; the author replied that the optional GPU worker is not required for the default setup. Hacker News commenters questioned the project’s newness, whether local actions meaningfully reduce end-to-end latency, and how it compares with other similar projects; those questions received no clear answer in the supplied comments. The top issues flag Wayland capture compatibility, microphone failures with Bluetooth audio, and accepted bug reports for black frames on GNOME Wayland and inaccurate Windows pointer positions on mixed-DPI monitors.
+**What people said.** Users on Reddit praised its quality across genres and the score-editing workflow, with one calling it "a step up over Yue2" for instrumentals. Several noted metallic vocal artifacts and that generation speed on mid-range cards like RTX 3090 was slower than advertised—"3x the song length" versus YuE2's 1x. Hacker News discussion was polarized: some defended AI music generation for temp tracks and fun, while others criticized it as "endless slop" displacing artists. Top GitHub issues request stem export, LoRA support, and editing the language model's plan before generation; hardware compatibility problems persist for AMD 680M and RTX 3060 users, with warm-up failures and OOM reports on 16 GB cards.
 
 **Likes**
 
-* Works with local and cloud model options
-* MCP integration for coding agents
-* Local confirmation gate for destructive actions
+* Score-first editing avoids regenerating whole clips
+* Runs on 8 GB VRAM locally
+* Faster than real-time on high-end GPUs
 
 **Pause**
 
-* GNOME Wayland capture can return black frames
-* Bluetooth microphone glitches can end sessions
-* Windows mixed-DPI pointer bug is accepted
+* Metallic vocal artifacts reported
+* AMD 680M and RTX 3060 compatibility issues
+* No reference audio input for covers
 
-**Safety.** The repository lists Apache-2.0, while the README badge says MIT OR Apache-2.0; the last push was 2026-12-17, with 9 contributors. No open security issue is listed in the supplied issue data. DeskDive can capture the screen and control mouse and keyboard input; the README says these operations run locally, while cloud model use can send data to the chosen provider, and local Ollama plus local Whisper can keep frames and audio on the machine.
+**Safety.** Apache-2.0 licensed. Last commit pushed 2026-12-17\. 18 contributors. 48 open issues, none flagged as security vulnerabilities. The tool generates local audio files and does not access user accounts, though the desktop app auto-downloads models on first launch.
 
-**My take.** Worth trying for developers who want to connect a desktop to a coding agent or choose their own model. Check your desktop environment and monitor setup first, and review what data your chosen model provider receives.
+**My take.** Musicians and video editors needing quick temp tracks or draft songs should try it, especially on Apple Silicon or recent NVIDIA cards. The one thing to watch is whether the score-editing workflow actually saves time or still requires full regeneration for small changes.
 
 **What was checked**
 
-* ✅ confirmed: DeskDive is written in Rust and targets Linux, Windows, and macOS. ([source](https://github.com/lymvista/DeskDive))
-* ✅ confirmed: The README describes a stdio MCP server for exposing desktop observation and actions to coding agents. ([source](https://github.com/lymvista/DeskDive))
-* 🔸 stated by the tool only: The default direct runtime does not require CUDA, according to the README. ([source](https://github.com/lymvista/DeskDive))
-* 👥 reported by users: A commenter asked whether the optional Dexter worker supports AMD GPUs; the author said they had not tested it on AMD. ([source](https://www.reddit.com/r/DeepSeek/comments/1yldqbd/))
-* 👥 reported by users: A GNOME Wayland issue reports black screen captures despite the diagnostic tool reporting everything is okay. ([source](https://github.com/lymvista/DeskDive/issues/74))
-* 👥 reported by users: A Windows issue reports pointer actions missing their targets on mixed-DPI multi-monitor layouts. ([source](https://github.com/lymvista/DeskDive/issues/70))
+* ✅ confirmed: Generates full songs up to 10 minutes from text prompts ([source](https://github.com/ACE-Music/ACE-Music-V1-Flash))
+* ✅ confirmed: Runs on 8 GB VRAM in INT4/FP8/MXFP8 variants ([source](https://github.com/ACE-Music/ACE-Music-V1-Flash))
+* 🔸 stated by the tool only: First audio in 4.4 seconds on RTX 5090 ([source](https://github.com/ACE-Music/ACE-Music-V1-Flash))
+* 🔸 stated by the tool only: Ranks first on Artificial Analysis vocal leaderboard with Elo 1158 ([source](https://github.com/ACE-Music/ACE-Music-V1-Flash))
+* 🔸 stated by the tool only: Highest SongBench score among open-weight models on WildSongBench ([source](https://github.com/ACE-Music/ACE-Music-V1-Flash))
+* 👥 reported by users: Vocal artifacts change with precision and backend settings ([source](https://github.com/ACE-Music/ACE-Music-V1-Flash/issues/111))
+* 👥 reported by users: RTX 3060 warm-up failed ([source](https://github.com/ACE-Music/ACE-Music-V1-Flash/issues/64))
+* ✅ confirmed: No reference audio input for covers ([source](https://www.reddit.com/r/StableDiffusion/comments/1ym1t8e/))
+
+**📰 Covered by**
+
+* [mindstudio.ai](https://www.mindstudio.ai/blog/ace-music-v1-flash-local-ai-music) · 2026-12-14
+* [aiweekly.co](https://aiweekly.co/alerts/ace-music-v1-flash-tops-open-song-benchmark-on-8gb-vram) · 2026-12-12
 
 **Threads**
 
-* <https://www.reddit.com/r/DeepSeek/comments/1yldqbd/>
-* <https://www.reddit.com/r/OpenSourceAI/comments/1yljazu/>
-* <https://news.ycombinator.com/item?id=50905062>
+* <https://www.reddit.com/r/StableDiffusion/comments/1yigrrl/>
+* <https://www.reddit.com/r/StableDiffusion/comments/1ym1t8e/>
+* <https://news.ycombinator.com/item?id=50874344>
 
-Label: Community. A personal repository; no independent article yet. Score 15.04.
-
----
-
-### 3\. #551 awesome-chatgpt-trading 👥 _Community_
-
-[51bodila/awesome-chatgpt-trading](https://github.com/51bodila/awesome-chatgpt-trading) · 🗓 Created 5 days ago
-
-_Teaches quant trading and provides AI-agent workflows for backtesting and paper trading._
-
-![awesome-chatgpt-trading](images/13.png)
-
-**1.2k stars (+1.2k in 14 days, +1.2k last 7) · 137 forks (+100+)** · in the last 14 days
-
-⚠️ No discussion found on Reddit, Hacker News or X.
-
-**What it is.** A learning resource and trading toolkit by GitHub user bodila, combining a quant-trading course with an AI trading desk. The desk needs Python and either an OpenAI API key or Codex login; paper trading uses Alpaca, while live trading must be enabled separately.
-
-**How it works.** The repository includes a learning map, strategies, prompts, runnable Python backtests, and guides for ChatGPT and Codex. In the trading-desk path, GPT-6.3 Astra proposes a trade, Vibe-Trading backtests it, and a bull/bear committee and judge produce a decision; the default is paper trading on Alpaca.
-
-**Why use it.** It brings beginner learning materials, strategy examples, backtesting, and an AI-agent trading workflow together. For example, run the desk on a stock ticker in dry-run mode to see its steps without making calls.
-
-**What people said.** There were no GitHub issue details or user-comment threads in the supplied inputs. The external listing describes the repository as a course plus AI trading tool and notes that users without comfort installing Python or using a command line may find it unsuitable. The supplied social post repeats the project’s feature claims but also makes an unsupported prediction about agents replacing human traders; there is little actual user feedback here.
-
-**Likes**
-
-* Learning map and 30-day plan
-* Runnable backtests and strategy examples
-* Paper trading is the default
-
-**Pause**
-
-* Live trading can be enabled
-* Requires Python and command-line setup for desk
-* No user comments or issue details supplied
-
-**Safety.** The README advertises MIT and CC BY 4.0, while GitHub facts list the license as NOASSERTION, so check the repository’s license files before reuse. Last pushed 2026-12-14; one contributor; no open security issues were supplied. The desk can make API calls and interact with Alpaca for paper trading; live trading is off by default and requires deliberate enabling.
-
-**My take.** It may suit learners who want course materials and a paper-trading agent workflow in one repository. Treat its trade outputs as experimental, and verify the license and live-trading safeguards before using it with real funds.
-
-**What was checked**
-
-* ✅ confirmed: The repository combines quant-trading learning resources with an AI trading desk. ([source](https://github.com/51bodila/awesome-chatgpt-trading))
-* 🔸 stated by the tool only: The README describes a trading desk that uses GPT-6.3 Astra, Vibe-Trading, and a bull/bear committee. ([source](https://github.com/51bodila/awesome-chatgpt-trading))
-* 🔸 stated by the tool only: The README says paper trading is the default and live trading must be enabled. ([source](https://github.com/51bodila/awesome-chatgpt-trading))
-* 👥 reported by users: The external listing says command-line and Python setup may be a barrier for some users. ([source](https://mozhenzhen.com/software/awesome-chatgpt-trading))
-* ✅ confirmed: GitHub facts list one contributor and a last push on 2026-12-14\. ([source](https://github.com/51bodila/awesome-chatgpt-trading))
-* ✅ confirmed: The repository license is not asserted in GitHub facts, despite README badges describing MIT and CC BY 4.0\. ([source](https://github.com/51bodila/awesome-chatgpt-trading))
-
-**📰 Covered by**
-
-* [mozhenzhen.com](https://mozhenzhen.com/software/awesome-chatgpt-trading) · 2026-12-12
-
-Label: Community. A personal repository; covered by mozhenzhen.com. Score 11.69.
+Label: Community. An organisation without a verified domain or a homepage on its own site; covered by mindstudio.ai, aiweekly.co. Score 20.1.
 
 ---
 
-### 4\. #552 GPT-code-video-skills 👥 _Community_
+### 5\. #539 awesome-free-ai-apis 👥 _Community_
 
-[zhenbai123/GPT-code-video-skills](https://github.com/zhenbai123/GPT-code-video-skills) · 🗓 Created 5 days ago
+[RitOnchain/awesome-free-ai-apis](https://github.com/RitOnchain/awesome-free-ai-apis) · 🗓 Created 6 days ago · <https://x.com/RitOnchain>
 
-_Curated catalog of 662 AI video skills with reverse-engineering scripts._
+_Curated list of 89 verified free AI API providers with code snippets._
 
-![GPT-code-video-skills](images/14.png)
+![awesome-free-ai-apis](images/14.png)
 
-**1.1k stars (+1.1k in 14 days, +1.1k last 7) · 132 forks (+100+)** · in the last 14 days
+**3.1k stars (+3.1k in 14 days, +2.5k last 7) · 369 forks (+100+) · 6 X posts** · in the last 14 days
 
-⚠️ No discussion found on Reddit, Hacker News or X.
+**What it is.** A hand-verified catalogue of free AI APIs maintained by Venus (@RitOnchain), a solo GitHub user. It requires no keys or payments to browse; users sign up directly with the listed providers. The repository tracks 89 providers, 458 free model routes across 263 distinct models, with copy-paste code for Python, curl, Claude Code, Cursor and other frameworks.
 
-**What it is.** A Chinese-language knowledge base and skill pack by GitHub user zhenbai123 that organizes 662 open-source AI video tools into 10 categories with bilingual metadata. It includes two zero-dependency Python CLI scripts for local video analysis and skill querying, plus a SKILL.md file for loading into AI coding assistants. Requires only Python 3 and ffmpeg/ffprobe.
+**How it works.** The repository is organised into provider pages, model lists, and setup guides. Each provider page documents what's free, rate limits, signup friction, base URLs, model IDs, and working code snippets. It includes a runnable failover router that rotates between hosts on HTTP 429, plus a graveyard of 26 expired free tiers and a changelog of 259 logged changes.
 
-**How it works.** The repository is structured as a progressive-disclosure agent skill: users clone it into their AI assistant's skill directory (GPT Codex, Claude, Gemini, etc.) and can then ask natural-language questions to route through 662 catalogued tools. The \`scripts/reverse\_video\_probe.py\` script performs shot detection, keyframe extraction, and generates a \`VIDEO.md\` reverse-engineering template from any input video. The \`scripts/query\_skills.py\` script filters the JSON catalog by category, safety rating, or keyword.
+**Why use it.** Developers scouting for free AI capacity can compare 82 no-card providers across permanent tiers, renewable credits and one-time trials. For example, Google AI Studio and Groq need no credit card and offer free Gemini or GPT-OSS models; BlockRun and Kilo AI Gateway work with no account at all. The project also lists 10 Anthropic-compatible endpoints that plug directly into Claude Code.
 
-**Why use it.** It solves the fragmentation problem of finding the right open-source video tool for a specific task—promo, explainer, shorts, motion graphics, etc.—by providing a single searchable index with safety ratings and tested benchmarks. The reverse-engineering feature lets users decompose reference videos into reusable prompts or code specifications, avoiding the 're-roll' problem of generative video models. Example: drop a competitor's product video into the probe script to get shot-by-shot storyboards and frame-accurate remake specs.
-
-**What people said.** There was very little user discussion in the issues. The single open issue reports a bug where storyboards miss the ending on videos over 200 seconds, with short shots bleeding tail frames into the next cut—unanswered since December 14\. No comments or threads were found. The 1,062 stars and 132 forks in five days suggest rapid interest but not yet deep community engagement.
+**What people said.** There was little discussion in the GitHub issues. The three visible issues are a resource suggestion for an alternative radar, a new provider submission, and review notes about validator gaps and privacy flags, all with zero comments and no maintainer replies yet. X posts show strong enthusiasm, with one Japanese user noting 82 providers need no credit card and praising the automatic failover between companies.
 
 **Likes**
 
-* Massive 662-skill catalog with safety ratings
-* Zero-dependency local scripts (no pip install)
-* Reverse-engineers reference videos to prompts
+* 82 providers need no credit card
+* Automatic failover when hitting rate limits
+* Claude Code setup guides included
 
 **Pause**
 
-* Only 1 contributor (owner)
-* Unanswered bug on long videos >200s
-* Very new: created December 12, 2026
+* Validator gaps noted in open issue
+* Privacy flags not fully reviewed
+* Graveyard of 26 ended tiers suggests offers expire
 
-**Safety.** MIT licensed, last commit December 12, 2026, 1 contributor. No open security issues reported. The reverse probe script reads local video files and writes storyboards to disk; it does not call external APIs or access user accounts. The SKILL.md instructs AI assistants to prefer SAFE-rated tools and require human confirmation before running CAUTION-rated scripts.
+**Safety.** MIT + CC BY 4.0 licence. Last commit pushed 2026-12-10\. Only one contributor (Venus/RitOnchain). No open security issues reported. The repository itself only provides documentation; actual API keys and data go to the third-party providers listed, whose privacy policies vary.
 
-**My take.** Anyone already using Claude Code, Codex, or similar AI coding assistants to make video content should try this as a structured starting point. The one thing to watch is whether the owner can keep the 662-skill catalog updated as the underlying repositories change or are abandoned.
+**My take.** Anyone building prototypes or personal projects on tight budgets should bookmark this, but treat it as a scouting aid rather than a stable infrastructure plan—free tiers change or disappear frequently.
 
 **What was checked**
 
-* ✅ confirmed: Contains 662 open-source AI video skills in 10 categories ([source](https://github.com/zhenbai123/GPT-code-video-skills))
-* ✅ confirmed: Includes reverse-engineering script derived from rea-video ([source](https://github.com/zhenbai123/GPT-code-video-skills))
-* 🔸 stated by the tool only: 640 SAFE-rated and 22 CAUTION-rated skills ([source](https://github.com/zhenbai123/GPT-code-video-skills))
-* 🔸 stated by the tool only: 16 end-to-end benchmark tests performed ([source](https://github.com/zhenbai123/GPT-code-video-skills))
-* 🔸 stated by the tool only: Works with GPT, Claude, Gemini, Muse, Doubao, Qwen, MiniMax ([source](https://github.com/zhenbai123/GPT-code-video-skills))
-* 👥 reported by users: Storyboard misses ending on videos over 200 seconds ([source](https://github.com/zhenbai123/GPT-code-video-skills/issues/1))
-* ✅ confirmed: Gained 1062 stars in first 5 days ([source](https://github.com/zhenbai123/GPT-code-video-skills))
+* 🔸 stated by the tool only: 89 verified providers, 458 free models ([source](https://github.com/RitOnchain/awesome-free-ai-apis))
+* 🔸 stated by the tool only: 82 providers need no credit card ([source](https://github.com/RitOnchain/awesome-free-ai-apis))
+* 🔸 stated by the tool only: 10 providers speak the Anthropic API for Claude Code ([source](https://github.com/RitOnchain/awesome-free-ai-apis))
+* 🔸 stated by the tool only: 259 logged changes and 26 free tiers ended ([source](https://github.com/RitOnchain/awesome-free-ai-apis))
+* ✅ confirmed: Gained 3,086 stars in under one week ([source](https://github.com/RitOnchain/awesome-free-ai-apis))
+* 👥 reported by users: Validator gaps and privacy flags need review ([source](https://github.com/RitOnchain/awesome-free-ai-apis/issues/8))
 
 **📰 Covered by**
 
-* [sina.cn](https://www.sina.cn/news/detail/5376074629251873.html) · 2026-12-14
+* [dev.to](https://dev.to/dd8888/awesome-free-ai-apis-maps-89-providers-and-458-free-routes-2b6f) · 2026-12-12
 
-Label: Community. A personal repository; covered by sina.cn. Score 11.58.
+Label: Community. A personal repository; covered by dev.to. Score 17.14.
 
-5 more checked tools were left out (fewer stars gained, unverified, disputed or not AI).
+4 more checked tools were left out (fewer stars gained, unverified, disputed or not AI).
 
 ## 🧪 What's worth testing
 
-**What's new:** The clever part is where agents run and how they remember. T3 Code keeps agents on your machine but lets you steer them from your phone. Hindsight adds a decision model that routes memory operations, not just stores them. REA connects agents to disassemblers so they reason about binaries with evidence, not guesses.
+**What's new:** The clever part is where agents run. Sculta gives agents a tiny, headless 3D engine with a pipe language instead of vertex math. ACE-Music-V1-Flash runs a looped transformer locally to plan songs before the audio finishes generating. DSH-Go puts a full harness engine inside a phone.
 
 **If you are…**
 
-* 🧑‍💻 **a developer using multiple coding agents daily** → **t3code** ✅ ([pingdotgg/t3code](https://github.com/pingdotgg/t3code)): Control Claude Code, Codex, and others from one cross-device interface.
-* 🖥️ **building persistent agents that need memory across sessions** → **hindsight** ✅ ([hindsightai/hindsight](https://github.com/hindsightai/hindsight)): Agents retain observations and reflect with disposition-aware responses.
-* 🔍 **reverse-engineering binaries or competitor apps** → **rea** 👥 ([morluto/rea](https://github.com/morluto/rea)): Agents inspect binaries with evidence from Hopper, Ghidra, or IDA.
-* 🎙️ **wanting desktop control by voice on any OS** → **opensky** 👥 ([saadkamal/opensky](https://github.com/saadkamal/opensky)): Free voice-and-text desktop agent running local or cloud models.
-* 📐 **turning code into diagrams and explainers** → **archify** 👥 ([tt-a1i/archify](https://github.com/tt-a1i/archify)): Interactive HTML diagrams and walkthroughs from repository analysis.
+* 🎵 **a musician needing draft songs fast** → **ACE-Music-V1-Flash** 👥 ([ACE-Music/ACE-Music-V1-Flash](https://github.com/ACE-Music/ACE-Music-V1-Flash)): Generates complete songs locally faster than real-time playback.
+* 🖥️ **running models at home** → **Strata** 👥 ([Niko1221/Strata](https://github.com/Niko1221/Strata)): One-click installer picks the fastest pack for your GPU memory.
+* 🔧 **building AI agents for 3D tasks** → **sculta** 👥 ([wrong-nebula/sculta](https://github.com/wrong-nebula/sculta)): Agents model in 3D with semantic selectors, no GPU needed.
+* 📱 **wanting DeepSeek Harness in your pocket** → **dsh-Go** 👥 ([ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)): Mobile client with local engine or remote SSH control.
+* 🧑‍💻 **using multiple coding agents daily** → **orca** ✅ ([stablyai/orca](https://github.com/stablyai/orca)) + **t3code** ✅ ([pingdotgg/t3code](https://github.com/pingdotgg/t3code)): Orca runs bots across devices; T3 Code unifies them in one interface.
 
-**Start here:** **t3code** ✅ ([pingdotgg/t3code](https://github.com/pingdotgg/t3code)): It installs as a local server and works with agents you already have and use today.
+**Start here:** **hyperframes** ✅ ([heygen-com/hyperframes](https://github.com/heygen-com/hyperframes)): Installs with npm, needs only Node and FFmpeg, and turns HTML into MP4 via one CLI command.
