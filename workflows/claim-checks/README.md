@@ -527,6 +527,7 @@ Changes made after that date are described in this README, but their workflow fi
 | Candidate search without topics (60 and 7 days, AI words only) and 6 more GitHub Trending pages (10 December 2026) | No: the public version searches 5 topics and reads one Trending page |
 | Runs started with `tools` never count for the repeat rule; only Monday runs do (10 December 2026) | No |
 | Weekly Summaries: weekly topic summaries from official sources, linked to past weeks (10 December 2026) | No |
+| Airtable replaced by Postgres: the topics, runs, posts and claims are four tables in the same Postgres database as the story archive, so no Airtable account or Free-plan limit is needed (17 December 2026) | No: the public version keeps them in Airtable, set up as in [Setup](#setup) |
 
 Everything else in this README (the daily research desk, the story archive, the bot, the story chat) is in the public files.
 
