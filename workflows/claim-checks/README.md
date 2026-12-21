@@ -529,6 +529,7 @@ Changes made after that date are described in this README, but their workflow fi
 | Weekly Summaries: weekly topic summaries from official sources, linked to past weeks (10 December 2026) | No |
 | Airtable replaced by Postgres: the topics, runs, posts and claims are four tables in the same Postgres database as the story archive, so no Airtable account or Free-plan limit is needed (17 December 2026) | No: the public version keeps them in Airtable, set up as in [Setup](#setup) |
 | X posts and follower counts read through ScrapeCreators, because twitterapi.io closed (21 December 2026) | No: the public version still calls twitterapi.io, so its X search fails; the other sources work |
+| An answer filled with placeholder values goes to the backup model, and a nearly empty tool card is never published (21 December 2026) | No |
 
 Everything else in this README (the daily research desk, the story archive, the bot, the story chat) is in the public files.
 
