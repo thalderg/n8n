@@ -531,6 +531,7 @@ Changes made after that date are described in this README, but their workflow fi
 | X posts and follower counts read through ScrapeCreators, because twitterapi.io closed (21 December 2026) | No: the public version still calls twitterapi.io, so its X search fails; the other sources work |
 | An answer filled with placeholder values goes to the backup model, and a nearly empty tool card is never published (21 December 2026) | No |
 | Weekly posts pass on one points score instead of separate like, repost and bookmark limits (28 December 2026) | No |
+| "What people said" on a tool card gives connected feedback from real users, or is left out (1 January 2027) | No |
 
 Everything else in this README (the daily research desk, the story archive, the bot, the story chat) is in the public files.
 
